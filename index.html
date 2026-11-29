@@ -7,13 +7,13 @@
     <meta name="description" content="Workshop repair business tracker for Second Life UK (TMR Mods &amp; Repairs) with jobs, telemetry analytics, seller-grouped device sourcing, expenses, stock inventory, diary notes, QA testing, cloud sync, and Gemini AI intelligence.">
     <link rel="preconnect" href="https://fonts.googleapis.com/">
     <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin=""></script>
-    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin=""></script>
-    <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin=""></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin=""></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <style>
       *, *:after, *:before {
         box-sizing: border-box;
@@ -9104,6 +9104,7 @@
         let running = false;
         let pendingText = null;
         let lastPushed = "";
+        let knownSha = null;   // sha of the file after our last successful write (saves a read and avoids stale reads)
 
         const loadCfg = () => {
           try {
@@ -9112,6 +9113,7 @@
           } catch { return null; }
         };
         const saveCfg = c => {
+          knownSha = null;
           try {
             if (c) window.localStorage.setItem(GH_CFG_KEY, JSON.stringify(c));
             else window.localStorage.removeItem(GH_CFG_KEY);
@@ -9154,6 +9156,7 @@
           try {
             const res = await fetch(`https://api.github.com${url}`, {
               method,
+              cache: "no-store",
               headers: {
                 Accept: "application/vnd.github+json",
                 Authorization: `Bearer ${cfg.token}`,
@@ -9178,6 +9181,7 @@
             ? "GitHub rate limit hit — it will retry on the next change."
             : "The token isn't allowed to write to this repo — give it Contents: Read and write access.";
           if (res.status === 404) return "Repo, branch or file path not found, or the token can't see this repo.";
+          if (res.status === 409 || res.status === 422) return "The file changed on GitHub while saving (another device or tracker copy is writing to it too) — it will retry on the next change.";
           return `GitHub error ${res.status}${apiMsg}`;
         };
 
@@ -9199,27 +9203,36 @@
           const base = `/repos/${cfg.repo}/contents/${filePath(cfg)}`;
           const content = toB64(text);
           let last = null;
-          for (let attempt = 0; attempt < 2; attempt++) {
-            const cur = await api(cfg, "GET", `${base}?ref=${encodeURIComponent(cfg.branch)}`);
-            if (!cur.ok && cur.status !== 404) return fail(cur);
-            if (cur.ok && typeof cur.data?.content === "string" && cur.data.content.replace(/\s/g, "") === content) {
-              lastPushed = text;
-              emit({ state: "saved", msg: "Up to date", at: Date.now() });
-              return true;
+          for (let attempt = 0; attempt < 4; attempt++) {
+            // First try uses the sha from our last write; after any conflict, always read a fresh one.
+            let sha = attempt === 0 ? knownSha : null;
+            if (!sha) {
+              const cur = await api(cfg, "GET", `${base}?ref=${encodeURIComponent(cfg.branch)}&_=${Date.now()}`);
+              if (!cur.ok && cur.status !== 404) return fail(cur);
+              if (cur.ok && typeof cur.data?.content === "string" && cur.data.content.replace(/\s/g, "") === content) {
+                knownSha = cur.data.sha || null;
+                lastPushed = text;
+                emit({ state: "saved", msg: "Up to date", at: Date.now() });
+                return true;
+              }
+              sha = cur.ok ? cur.data?.sha || null : null;
             }
             const put = await api(cfg, "PUT", base, {
               message: `Tracker sync ${new Date().toISOString()}`,
               content,
               branch: cfg.branch,
-              ...(cur.ok && cur.data?.sha ? { sha: cur.data.sha } : {})
+              ...(sha ? { sha } : {})
             });
             if (put.ok) {
+              knownSha = put.data?.content?.sha || null;
               lastPushed = text;
               emit({ state: "saved", msg: "Synced to GitHub", at: Date.now() });
               return true;
             }
             last = put;
+            knownSha = null;
             if (put.status !== 409 && put.status !== 422) break;
+            await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
           }
           return fail(last);
         };
@@ -9260,6 +9273,7 @@
             if (timer) { clearTimeout(timer); timer = null; }
             pendingText = null;
             lastPushed = "";
+            knownSha = null;
             emit({ state: "off", msg: "Not linked", at: null });
           },
           test: async cfg => {
