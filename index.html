@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- saved from url=(0034)https://tracker.secondlife-uk.com/ -->
 <html lang="en-GB" style="--font-main: 'Plus Jakarta Sans', system-ui, sans-serif; --ac: #00ff88; --lime: #a3e635; --grad: linear-gradient(135deg, #00ff88, #a3e635); --bg-glow: rgba(0, 255, 136, 0.16);"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6,13 +7,13 @@
     <meta name="description" content="Workshop repair business tracker for Second Life UK (TMR Mods &amp; Repairs) with jobs, telemetry analytics, seller-grouped device sourcing, expenses, stock inventory, diary notes, QA testing, cloud sync, and Gemini AI intelligence.">
     <link rel="preconnect" href="https://fonts.googleapis.com/">
     <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin=""></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin=""></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin=""></script>
+    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin=""></script>
+    <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <style>
       *, *:after, *:before {
         box-sizing: border-box;
@@ -9078,12 +9079,312 @@
                     <button type="button" className="b red" onClick={onResetDefault}>Reset to Default</button>
                   </div>
                 </div>
+
+                <GithubSyncSection state={state} />
               </div>
               <div className="dlg-footer">
                 <button type="button" className="b pri" onClick={onClose}><Icon name="check" size={14} /> Done</button>
               </div>
             </div>
           </dialog>
+        );
+      };
+
+      // ─────────────────────────────────────────────────────────────
+      // GitHub Sync — mirrors the same data that is saved to Firebase into a linked
+      // GitHub repo (one JSON file, one commit per change batch). Firebase is untouched.
+      // The repo link + access token are stored on THIS device only (never in app state,
+      // so they are never sent to Firebase or written into the repo).
+      // ─────────────────────────────────────────────────────────────
+      const GH_CFG_KEY = "slk_github_cfg";
+      const GH_DEFAULT_PATH = "tracker-data.json";
+      const githubSync = (() => {
+        const listeners = new Set();
+        let timer = null;
+        let running = false;
+        let pendingText = null;
+        let lastPushed = "";
+
+        const loadCfg = () => {
+          try {
+            const c = JSON.parse(window.localStorage.getItem(GH_CFG_KEY) || "null");
+            return c && c.repo && c.token ? { branch: "main", path: GH_DEFAULT_PATH, ...c } : null;
+          } catch { return null; }
+        };
+        const saveCfg = c => {
+          try {
+            if (c) window.localStorage.setItem(GH_CFG_KEY, JSON.stringify(c));
+            else window.localStorage.removeItem(GH_CFG_KEY);
+          } catch {}
+        };
+
+        let status = loadCfg()
+          ? { state: "idle", msg: "Linked — changes sync automatically", at: null }
+          : { state: "off", msg: "Not linked", at: null };
+        const emit = patch => {
+          status = { ...status, ...patch };
+          listeners.forEach(fn => { try { fn(status); } catch {} });
+        };
+
+        const parseRepo = raw => {
+          const parts = String(raw || "")
+            .trim()
+            .replace(/^https?:\/\/(www\.)?github\.com\//i, "")
+            .replace(/\.git$/i, "")
+            .replace(/\/+$/, "")
+            .split("/");
+          return parts.length >= 2 && parts[0] && parts[1] ? `${parts[0]}/${parts[1]}` : null;
+        };
+
+        const toB64 = text => {
+          const bytes = new TextEncoder().encode(text);
+          let bin = "";
+          for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+          return btoa(bin);
+        };
+
+        // Same data as the Firebase document's appState, minus the Gemini API key (a secret).
+        const payload = st => {
+          const copy = { ...st, settings: { ...(st?.settings || {}) } };
+          delete copy.settings.aiApiKey;
+          return JSON.stringify(copy, null, 2);
+        };
+
+        const api = async (cfg, method, url, body) => {
+          try {
+            const res = await fetch(`https://api.github.com${url}`, {
+              method,
+              headers: {
+                Accept: "application/vnd.github+json",
+                Authorization: `Bearer ${cfg.token}`,
+                "X-GitHub-Api-Version": "2022-11-28",
+                ...(body ? { "Content-Type": "application/json" } : {})
+              },
+              body: body ? JSON.stringify(body) : undefined
+            });
+            let data = null;
+            try { data = await res.json(); } catch {}
+            return { ok: res.ok, status: res.status, data };
+          } catch {
+            return { ok: false, status: 0, data: null };
+          }
+        };
+
+        const describe = res => {
+          const apiMsg = res?.data?.message ? ` (${res.data.message})` : "";
+          if (res.status === 0) return "Couldn't reach GitHub — check your internet connection.";
+          if (res.status === 401) return "GitHub rejected the token — it may be wrong or expired.";
+          if (res.status === 403) return /rate limit/i.test(res?.data?.message || "")
+            ? "GitHub rate limit hit — it will retry on the next change."
+            : "The token isn't allowed to write to this repo — give it Contents: Read and write access.";
+          if (res.status === 404) return "Repo, branch or file path not found, or the token can't see this repo.";
+          return `GitHub error ${res.status}${apiMsg}`;
+        };
+
+        const filePath = cfg => cfg.path.split("/").map(encodeURIComponent).join("/");
+
+        const fail = res => {
+          emit({ state: "error", msg: describe(res) });
+          return false;
+        };
+
+        const pushNow = async (text, force) => {
+          const cfg = loadCfg();
+          if (!cfg) return false;
+          if (!force && text === lastPushed) {
+            emit({ state: "saved", msg: "Up to date" });
+            return true;
+          }
+          emit({ state: "saving", msg: "Pushing to GitHub..." });
+          const base = `/repos/${cfg.repo}/contents/${filePath(cfg)}`;
+          const content = toB64(text);
+          let last = null;
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const cur = await api(cfg, "GET", `${base}?ref=${encodeURIComponent(cfg.branch)}`);
+            if (!cur.ok && cur.status !== 404) return fail(cur);
+            if (cur.ok && typeof cur.data?.content === "string" && cur.data.content.replace(/\s/g, "") === content) {
+              lastPushed = text;
+              emit({ state: "saved", msg: "Up to date", at: Date.now() });
+              return true;
+            }
+            const put = await api(cfg, "PUT", base, {
+              message: `Tracker sync ${new Date().toISOString()}`,
+              content,
+              branch: cfg.branch,
+              ...(cur.ok && cur.data?.sha ? { sha: cur.data.sha } : {})
+            });
+            if (put.ok) {
+              lastPushed = text;
+              emit({ state: "saved", msg: "Synced to GitHub", at: Date.now() });
+              return true;
+            }
+            last = put;
+            if (put.status !== 409 && put.status !== 422) break;
+          }
+          return fail(last);
+        };
+
+        const flush = async () => {
+          timer = null;
+          if (running) { timer = setTimeout(flush, 1500); return; }
+          if (pendingText == null) return;
+          running = true;
+          const text = pendingText;
+          pendingText = null;
+          try { await pushNow(text, false); } finally { running = false; }
+        };
+
+        return {
+          getConfig: loadCfg,
+          saveConfig: saveCfg,
+          parseRepo,
+          getStatus: () => status,
+          subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); },
+          // Called whenever the app saves its state (debounced so a burst of edits is one commit).
+          schedule: st => {
+            if (!loadCfg()) return;
+            pendingText = payload(st);
+            if (timer) clearTimeout(timer);
+            emit({ state: "pending", msg: "Changes waiting to sync..." });
+            timer = setTimeout(flush, 4000);
+          },
+          syncNow: async st => {
+            if (timer) { clearTimeout(timer); timer = null; }
+            pendingText = null;
+            while (running) await new Promise(r => setTimeout(r, 200));
+            running = true;
+            try { return await pushNow(payload(st), true); } finally { running = false; }
+          },
+          unlink: () => {
+            saveCfg(null);
+            if (timer) { clearTimeout(timer); timer = null; }
+            pendingText = null;
+            lastPushed = "";
+            emit({ state: "off", msg: "Not linked", at: null });
+          },
+          test: async cfg => {
+            const repo = await api(cfg, "GET", `/repos/${cfg.repo}`);
+            if (!repo.ok) return { ok: false, msg: describe(repo) };
+            if (repo.data?.permissions && repo.data.permissions.push === false) {
+              return { ok: false, msg: "The token can read this repo but can't write to it — give it Contents: Read and write access." };
+            }
+            const br = await api(cfg, "GET", `/repos/${cfg.repo}/branches/${encodeURIComponent(cfg.branch)}`);
+            if (!br.ok) {
+              return {
+                ok: false,
+                msg: br.status === 404
+                  ? `Branch "${cfg.branch}" not found. For a brand-new repo, create it with a README so the branch exists.`
+                  : describe(br)
+              };
+            }
+            return { ok: true, isPublic: repo.data?.private === false, msg: `Connected to ${cfg.repo}` };
+          }
+        };
+      })();
+
+      const GithubSyncSection = ({ state }) => {
+        const saved = githubSync.getConfig();
+        const [repo, setRepo] = useState(saved?.repo || "");
+        const [branch, setBranch] = useState(saved?.branch || "main");
+        const [path, setPath] = useState(saved?.path || GH_DEFAULT_PATH);
+        const [token, setToken] = useState(saved?.token || "");
+        const [showTok, setShowTok] = useState(false);
+        const [linked, setLinked] = useState(!!saved);
+        const [busy, setBusy] = useState(false);
+        const [note, setNote] = useState(null);
+        const [status, setStatus] = useState(githubSync.getStatus());
+        useEffect(() => githubSync.subscribe(setStatus), []);
+
+        const link = async () => {
+          const r = githubSync.parseRepo(repo);
+          if (!r) { setNote({ bad: true, text: "Enter the repo as owner/name, or paste its GitHub URL." }); return; }
+          if (!token.trim()) { setNote({ bad: true, text: "Paste a GitHub access token (needs Contents: Read and write on this repo)." }); return; }
+          setBusy(true);
+          setNote(null);
+          const cfg = {
+            repo: r,
+            branch: (branch || "main").trim() || "main",
+            path: ((path || GH_DEFAULT_PATH).trim().replace(/^\/+/, "")) || GH_DEFAULT_PATH,
+            token: token.trim()
+          };
+          const t = await githubSync.test(cfg);
+          if (!t.ok) { setNote({ bad: true, text: t.msg }); setBusy(false); return; }
+          githubSync.saveConfig(cfg);
+          setRepo(r); setBranch(cfg.branch); setPath(cfg.path); setLinked(true);
+          const ok = await githubSync.syncNow(state);
+          setNote({
+            bad: false,
+            text: t.msg + (ok ? " — first sync done." : "") +
+              (t.isPublic ? " WARNING: this repo is PUBLIC, so your customer and business data will be visible to everyone. Use a private repo." : "")
+          });
+          setBusy(false);
+        };
+
+        const syncNow = async () => {
+          setBusy(true);
+          await githubSync.syncNow(state);
+          setBusy(false);
+        };
+
+        const unlink = () => {
+          githubSync.unlink();
+          setLinked(false); setToken(""); setNote(null);
+        };
+
+        const chipText = status.state === "off" ? "Not linked" : status.msg + (status.at && status.state === "saved" ? ` · ${new Date(status.at).toLocaleTimeString()}` : "");
+
+        return (
+          <div className="form-section">
+            <div className="form-section-head">
+              <span className="form-section-title">6 · GitHub Sync</span>
+              <span className="chip" style={status.state === "error" ? { color: "#ff6b6b" } : undefined}>{chipText}</span>
+            </div>
+            <small style={{ display: "block", color: "var(--mu)" }}>
+              Saves the same data as the cloud backup into a GitHub repo ({path || GH_DEFAULT_PATH}) every time something changes.
+              Use a <b>private</b> repo. The repo link and token are kept on this device only. The Gemini API key is not included.
+            </small>
+            <div className="form-grid-2">
+              <label>
+                Repository (owner/name or URL)
+                <input type="text" placeholder="yourname/second-life-data" value={repo} onChange={e => setRepo(e.target.value)} />
+              </label>
+              <label>
+                Branch
+                <input type="text" placeholder="main" value={branch} onChange={e => setBranch(e.target.value)} />
+              </label>
+            </div>
+            <label>
+              File path in repo
+              <input type="text" placeholder={GH_DEFAULT_PATH} value={path} onChange={e => setPath(e.target.value)} />
+            </label>
+            <label>
+              GitHub access token
+              <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 6 }}>
+                <input
+                  type={showTok ? "text" : "password"}
+                  placeholder="github_pat_..."
+                  value={token}
+                  autoComplete="off"
+                  style={{ marginTop: 0, fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5 }}
+                  onChange={e => setToken(e.target.value)}
+                />
+                <button type="button" className="b" style={{ minHeight: 40, paddingInline: 12 }} onClick={() => setShowTok(v => !v)}>
+                  {showTok ? "Hide" : "Show"}
+                </button>
+              </div>
+              <small style={{ display: "block", marginTop: 6, color: "var(--mu)" }}>
+                Create a fine-grained token at github.com → Settings → Developer settings, limited to this one repo with Contents: Read and write.
+              </small>
+            </label>
+            {note && <small style={{ display: "block", color: note.bad ? "#ff6b6b" : "var(--mu)", fontWeight: 600 }}>{note.text}</small>}
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button type="button" className="b" disabled={busy} onClick={link}>
+                <Icon name="cloud" size={14} /> {busy ? "Working..." : linked ? "Save & Test Link" : "Link & Sync"}
+              </button>
+              {linked && <button type="button" className="b" disabled={busy} onClick={syncNow}><Icon name="up" size={14} /> Sync to GitHub Now</button>}
+              {linked && <button type="button" className="b red" disabled={busy} onClick={unlink}>Unlink</button>}
+            </div>
+          </div>
         );
       };
 
@@ -9253,6 +9554,7 @@
         const persistState = useCallback(async (nextState, immediate = false) => {
           const json = JSON.stringify(nextState);
           try { window.localStorage.setItem(STORAGE_KEY, json); } catch {}
+          try { githubSync.schedule(nextState); } catch {}
           const db = firestoreRef.current;
           if (!db) {
             if (immediate) {
@@ -10296,5 +10598,6 @@
 
       ReactDOM.createRoot(document.getElementById("root")).render(<App />);
     </script>
-  </body>
-</html>
+  
+
+</body></html>
