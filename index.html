@@ -1704,8 +1704,21 @@
       .sd-go > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
       .sd-go small { display: block; }
       .sd-go > svg { flex-shrink: 0; color: var(--mu); }
-      .sd-test { display: flex; align-items: baseline; gap: 12px; font-size: 13.5px; }
-      .sd-test span { flex: 1; min-width: 0; }
+      .tb.qt-list, .qt-list { display: grid; gap: 7px; margin: 0; padding: 0; }
+      .sub > .qt-list { margin-top: 8px; }
+      .qt { border: 1px solid var(--line); border-radius: 13px; font-size: 13.5px; }
+      .qt-head { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; list-style: none; }
+      .qt-head::-webkit-details-marker { display: none; }
+      .qt-head > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+      .qt-head > span small { display: block; }
+      .qt-head > span svg { vertical-align: -1px; }
+      .qt-head > svg { flex-shrink: 0; color: var(--mu); transition: transform .2s var(--ease-out); }
+      summary.qt-head { border-radius: 13px; cursor: pointer; }
+      summary.qt-head:hover { background: color-mix(in srgb, var(--good) 7%, transparent); }
+      summary.qt-head:focus-visible { outline: 2px solid var(--good); outline-offset: 2px; }
+      .qt[open] > summary > svg { transform: rotate(90deg); }
+      .qt-body { display: grid; gap: 10px; padding: 4px 12px 12px; }
+      @media (width <= 620px) { .dlg-header:has(> div > .jid) { flex-wrap: wrap; } }
       .sd .dlg-footer { flex-wrap: wrap; }
       .sd .dlg-footer > span { flex: 1; }
       @media (width <= 620px) {
@@ -3490,7 +3503,7 @@
           const linked = j.linkedStockId ? state.stock.find(s => s.id === j.linkedStockId) : null;
           const linkedName = linked?.name || j.linkedStockName;
           const source = [linked?.seller, linked?.platform].filter(Boolean).join(", ");
-          const tests = state.tests.filter(t => t.job == j.id);
+          const tests = testsForJob(state, j);
           const failed = tests.filter(t => t.result !== "Passed").length;
           const seen = visits[nameKey(j)] || 1;
           const basis = Math.max(+j.price || 0, (+j.deviceCost || 0) + (+j.partsCost || 0), 0.01);
@@ -4624,9 +4637,10 @@
       const DayBlock = ({ date }) => (
         <div className="nt-day" title={fmtDate(date)}>{/^\d{4}-\d\d-\d\d$/.test(date || "") ? <Fragment>{+date.slice(8)}<small>{dateText(date, { month: "short" })}{date.slice(0, 4) !== todayIso().slice(0, 4) && ` ${date.slice(2, 4)}`}</small></Fragment> : "–"}</div>
       );
+      const jobTitle = job => `Job #${job.id}: ${plainText(job.customer) || "Unnamed customer"}`;
       const NoteWho = ({ job, title, fallback, onOpen }) => (
         <div className="nt-who">
-          <h4>{job ? <button type="button" title="Open this job" onClick={onOpen}>{plainText(job.customer) || "Unnamed customer"}</button> : plainText(title) || fallback}{job && <small>#{job.id}</small>}</h4>
+          <h4>{job ? <button type="button" title="Open this job" onClick={onOpen}>{jobTitle(job)}</button> : plainText(title) || fallback}</h4>
           {job && <small title={plainText(job.device)}>{plainText(job.device)}</small>}
         </div>
       );
@@ -4849,24 +4863,90 @@
         );
       };
 
-      const TestingView = ({ state, searchQuery, onEditTest, onDeleteTest, onAddTest, onOpenJob }) => {
+      // A test is for a job or for a stock device. Device tests follow the device to whoever buys it,
+      // so nothing needs copying when a sale is made, cancelled or redone
+      const jobIndexForStock = (state, item) => {
+        if (!item) return -1;
+        const at = item.linkedJobId ? state.jobs.findIndex(j => j.id == item.linkedJobId) : -1;
+        return at < 0 && item.id ? state.jobs.findIndex(j => j.linkedStockId === item.id && j.status !== "Cancelled") : at;
+      };
+      const testStock = (state, t) => (t.stockId ? state.stock.find(s => s.id === t.stockId) : null) || null;
+      const testJobIndex = (state, t) => (Number(t.job) ? state.jobs.findIndex(j => j.id == t.job) : jobIndexForStock(state, testStock(state, t)));
+      const testsForJob = (state, job) => state.tests.filter(t => (Number(t.job) || !t.stockId ? t.job == job.id : state.jobs[testJobIndex(state, t)]?.id === job.id));
+      const testDeviceName = (state, t) => plainText(testStock(state, t)?.name || t.stockName);
+
+      const TestLinkPicker = ({ state, test, onPick, ...rest }) => {
+        const value = Number(test.job) ? `job:${test.job}` : test.stockId ? `stock:${test.stockId}` : "";
+        const devices = state.stock.filter(s => s.cat !== "Parts" && s.id).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        const option = s => {
+          const job = s.status === "Sold" ? state.jobs[jobIndexForStock(state, s)] : null;
+          const seller = plainText(s.seller || state.expenses.find(e => e.id && e.id === s.linkedExpenseId)?.seller);
+          const bits = [plainText(s.name) || "Unnamed", seller && `from ${seller}`, s.orderBatchLabel, job ? `sold to ${plainText(job.customer) || `job #${job.id}`}` : s.date && `added ${shortDate(s.date)}`];
+          return <option key={s.id} value={`stock:${s.id}`}>{bits.filter(Boolean).join(", ")}</option>;
+        };
+        const gone = value && (Number(test.job) ? !state.jobs.some(j => j.id == test.job) : !devices.some(s => s.id === test.stockId));
+        const pick = v => {
+          const id = v.slice(v.indexOf(":") + 1);
+          if (v.startsWith("stock:")) onPick({ job: 0, stockId: id, stockName: plainText(devices.find(s => s.id === id)?.name) });
+          else onPick({ job: Number(id) || 0, stockId: "", stockName: "" });
+        };
+        // Only devices that are here to test, plus the one already linked so editing an old log doesn't lose it
+        const here = devices.filter(s => !["Sold", "Awaiting Delivery"].includes(s.status) || (!Number(test.job) && s.id === test.stockId));
+        return (
+          <select {...rest} value={value} onChange={e => pick(e.target.value)}>
+            <option value="">Not linked, just a bench test</option>
+            {gone && <option value={value}>{Number(test.job) ? `Job #${test.job}` : testDeviceName(state, test) || "Device"} (deleted)</option>}
+            {here.length > 0 && <optgroup label="Stock devices">{here.map(option)}</optgroup>}
+            {state.jobs.length > 0 && <optgroup label="Jobs">{[...state.jobs].reverse().map(j => <option key={j.id} value={`job:${j.id}`}>#{j.id} {plainText(j.customer)}, {plainText(j.device)}</option>)}</optgroup>}
+          </select>
+        );
+      };
+
+      // One test on a job or stock device. Opens to show the full report
+      const LinkedTest = ({ test, device, job }) => {
+        const bench = readBench(test.notes);
+        const res = test.result || "Passed";
+        // Once a tested device has a buyer, the job is the title
+        const name = benchTitle(test.name) || "Test";
+        const sold = job && test.stockId;
+        const note = [sold && name, device].filter(Boolean).join(", ");
+        const head = (
+          <Fragment>
+            <b className={{ Passed: "good", Failed: "bad" }[res] || "warn"}>{res}</b>
+            <span>{sold ? jobTitle(job) : name}{note && <small><Icon name="link" size={11} /> {note}</small>}</span>
+            <small>{shortDate(test.date)}</small>
+          </Fragment>
+        );
+        if (!test.notes && !isWebLink(test.drive)) return <div className="qt"><div className="qt-head">{head}</div></div>;
+        return (
+          <details className="qt">
+            <summary className="qt-head">{head}<Icon name="right" size={14} /></summary>
+            <div className="qt-body">
+              {bench ? <BenchReport report={bench} /> : test.notes && <div className="nt-body"><Rich text={test.notes} nl /></div>}
+              {isWebLink(test.drive) && <a className="tb-link" href={test.drive} target="_blank" rel="noopener noreferrer"><Icon name="link" size={12} /><span>Video</span></a>}
+            </div>
+          </details>
+        );
+      };
+
+      const TestingView = ({ state, searchQuery, onEditTest, onDeleteTest, onAddTest, onOpenJob, onOpenStock }) => {
         const [result, setResult] = useState("");
         const [kind, setKind] = useState("");
-        const jobIdx = new Map(state.jobs.map((j, i) => [String(j.id), i]));
         const resultOf = t => t.result || "Passed";
         const all = state.tests.map((t, i) => {
-          const at = t.job ? jobIdx.get(String(t.job)) : undefined;
-          const job = at === undefined ? null : state.jobs[at];
-          return { ...t, _i: i, _at: at, _job: job, _kind: deviceKind(job ? job.device : t.name) };
+          const at = testJobIndex(state, t);
+          const job = state.jobs[at] || null;
+          const device = testDeviceName(state, t);
+          return { ...t, _i: i, _at: at, _job: job, _device: device, _stockAt: t.stockId ? state.stock.findIndex(s => s.id === t.stockId) : -1, _kind: deviceKind(device || (job ? job.device : t.name)) };
         });
-        const found = all.filter(t => matchesQuery({ ...state.tests[t._i], _jobCustomer: t._job?.customer, _jobDevice: t._job?.device }, searchQuery));
+        const found = all.filter(t => matchesQuery({ ...state.tests[t._i], _jobCustomer: t._job?.customer, _jobDevice: t._job?.device, _device: t._device, ...(t._job ? { job: t._job.id } : {}) }, searchQuery));
         const byKind = found.filter(t => !kind || t._kind === kind);
         const fits = (t, r) => !r || (r === "proof" ? isWebLink(t.drive) : resultOf(t) === r);
         const list = sortByDate(byKind.filter(t => fits(t, result)), state.settings.sortOrder);
         const kinds = DEVICE_KINDS.filter(k => k === kind || all.some(t => t._kind === k));
 
         const tally = ["Passed", "Partial", "Failed"].map(r => [r, all.filter(t => resultOf(t) === r).length, { Passed: "good", Partial: "warn", Failed: "bad" }[r]]);
-        const tested = new Set(state.tests.map(t => String(t.job)));
+        const tested = new Set(all.map(t => String(t._job ? t._job.id : t.job)));
         const untested = state.jobs.filter(j => j.status === "Completed" && ["Service", "Device"].includes(j.type) && !tested.has(String(j.id))).sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.id - a.id);
 
         // "Sticks, Battery and Buttons" reads better as three checks
@@ -4911,14 +4991,15 @@
                 const res = resultOf(t);
                 return (
                   <article key={t._i} className={`tb-box nt tb-in r-${res}`} style={{ "--i": i }}>
-                    <div className="nt-top"><DayBlock date={t.date} /><NoteWho job={t._job} title="" fallback="Bench test" onOpen={() => onOpenJob(t._at)} /></div>
+                    <div className="nt-top"><DayBlock date={t.date} /><NoteWho job={t._job} title={t._device} fallback="Bench test" onOpen={() => onOpenJob(t._at)} /></div>
                     {bits
                       ? <div className="nt-body qa-checks">{bits.map((b, k) => <span key={k}>{res === "Passed" && <Icon name="check" size={11} />}{b}</span>)}</div>
-                      : t.name && <div className="nt-body"><b>{benchTitle(t.name)}</b></div>}
+                      : t.name && !(bench && t.stockId && t._job) && <div className="nt-body"><b>{benchTitle(t.name)}</b></div>}
                     {bench ? <BenchReport report={bench} /> : t.notes && <NoteText text={t.notes} />}
                     <div className="nt-foot">
                       <b className={{ Passed: "good", Failed: "bad" }[res] || "warn"}>{res}</b>
                       {isWebLink(t.drive) && <a className="tb-link" href={t.drive} target="_blank" rel="noopener noreferrer"><Icon name="link" size={12} /><span>Video</span></a>}
+                      {t._stockAt >= 0 && <button type="button" className="tb-link" title={`Open ${t._device} in stock`} onClick={() => onOpenStock(t._stockAt)}><Icon name="box" size={12} /><span>{t._job ? "Linked device" : STOCK_STATUSES.find(s => s.k === state.stock[t._stockAt].status)?.label || "In stock"}</span></button>}
                       <div className="tb-acts"><EditDelete what="test" onEdit={() => onEditTest(t._i)} onDelete={() => onDeleteTest(t._i)} /></div>
                     </div>
                   </article>
@@ -5007,10 +5088,9 @@
         };
         const pendingGestureRef = useRef(false);
 
-        const newestJobId = useMemo(() => (state.jobs.length ? String(state.jobs[state.jobs.length - 1].id) : "0"), [state.jobs]);
-        const [selectedJobId, setSelectedJobId] = useState(newestJobId);
-        const jobPickedRef = useRef(false);
-        useEffect(() => { if (!jobPickedRef.current) setSelectedJobId(newestJobId); }, [newestJobId]);
+        // Until something is picked, a test goes to the newest job
+        const [pickedLink, setPickedLink] = useState(null);
+        const testLink = pickedLink || { job: state.jobs.at(-1)?.id || 0, stockId: "", stockName: "" };
         const [testNotes, setTestNotes] = useState("");
         const [savedBanner, setSavedBanner] = useState(false);
 
@@ -6050,7 +6130,8 @@
         const handleLogBenchmark = () => {
           const ctrlLabel = activeLayout === "xbox" ? "Xbox Controller" : "DualSense Controller";
           onSaveTestResult({
-            job: Number(selectedJobId) || 0,
+            ...testLink,
+            job: Number(testLink.job) || 0,
             date: todayIso(),
             name: `${ctrlLabel} bench test`,
             result: ok(left) && ok(right) ? "Passed" : "Partial",
@@ -6064,10 +6145,10 @@
             }),
             drive: ""
           });
-          setSavedBanner(true);
+          const buyer = state.jobs[testJobIndex(state, testLink)];
+          setSavedBanner([testDeviceName(state, testLink), buyer && (plainText(buyer.customer) || `job #${buyer.id}`)].filter(Boolean).join(", ") || "nothing");
           setTimeout(() => setSavedBanner(false), 3000);
-          jobPickedRef.current = false;
-          setSelectedJobId(newestJobId);
+          setPickedLink(null);
         };
 
         const totalTargetInputs = activeLayout === "xbox" ? 18 : 19;
@@ -6407,14 +6488,9 @@
               </div>
               <div>
                 <b role="status">{savedBanner ? "Saved to QA logs" : `Saves as ${faults.length ? "Partial" : "Passed"}`}</b>
-                <small>{faults.length ? `${faults[0]}${faults.length > 1 ? `, and ${faults.length - 1} more` : ""}` : missing.length ? `${countOf(missing.length, "button")} not tested yet` : "Everything checked"}</small>
+                <small>{savedBanner ? (savedBanner === "nothing" ? "Not linked to a job or device" : `Linked to ${savedBanner}`) : faults.length ? `${faults[0]}${faults.length > 1 ? `, and ${faults.length - 1} more` : ""}` : missing.length ? `${countOf(missing.length, "button")} not tested yet` : "Everything checked"}</small>
               </div>
-              <select value={selectedJobId} onChange={e => { jobPickedRef.current = true; setSelectedJobId(e.target.value); }} aria-label="Job this test is for">
-                <option value="0">No job, just a bench test</option>
-                {[...state.jobs].reverse().map(j => (
-                  <option key={j.id} value={String(j.id)}>#{j.id} {plainText(j.customer)}, {plainText(j.device)}</option>
-                ))}
-              </select>
+              <TestLinkPicker state={state} test={testLink} onPick={setPickedLink} aria-label="Stock device or job this test is for" />
               <input type="text" placeholder="Notes (optional)" value={testNotes} onChange={e => setTestNotes(e.target.value)} aria-label="Technician notes" />
               <button type="button" className="b pri" onClick={handleLogBenchmark}><Icon name="check" size={14} /> Save to QA logs</button>
             </div>
@@ -6893,7 +6969,7 @@
       // Job Sub-Details Block
       const JobTelemetryDetails = ({ job, state, onOpenInvoice }) => {
         const diary = state.diary.filter(d => d.job == job.id);
-        const tests = state.tests.filter(t => t.job == job.id);
+        const tests = testsForJob(state, job);
         const warr = getWarrantyInfo(job);
         const linkedDev = job.linkedStockId ? state.stock.find(s => s.id === job.linkedStockId) : null;
 
@@ -6944,10 +7020,8 @@
             ) : null}
             {tests.length ? (
               <div className="sub">
-                <b>Tests:</b>
-                {tests.map((t, idx) => (
-                  <p key={idx} style={{ margin: "6px 0" }}>{t.result} – {t.name}</p>
-                ))}
+                <b>Linked QA {tests.length === 1 ? "test" : "tests"}:</b>
+                <div className="tb tb2 qt-list">{tests.map((t, idx) => <LinkedTest key={idx} test={t} job={job} device={testDeviceName(state, t)} />)}</div>
               </div>
             ) : null}
           </Fragment>
@@ -7289,7 +7363,7 @@
         const deposit = Math.max(0, Math.min(price, Number(form.deposit) || 0));
         const warr = getWarrantyInfo(job);
         // Only passed tests go to the customer
-        const passed = state.tests.filter(t => t.job == job.id && t.result === "Passed").map(t => clean(t.name)).filter(Boolean);
+        const passed = testsForJob(state, job).filter(t => t.result === "Passed").map(t => clean(t.name)).filter(Boolean);
         const paid = form.pay === "Paid" && !cancelled;
         const part = form.pay === "Deposit" && !cancelled;
         const ref = `SLUK-${String(job.id).padStart(4, "0")}-${(job.date || todayIso()).replace(/-/g, "").slice(2)}`;
@@ -7537,7 +7611,7 @@
 
         const partsTotalQty = (job.parts || []).reduce((sum, p) => sum + (Number(p.qtyUsed) || 1), 0);
         const jobDiary = state.diary.filter(d => d.job == job.id);
-        const jobTests = state.tests.filter(t => t.job == job.id);
+        const jobTests = testsForJob(state, job);
 
         return (
           <dialog ref={dlgRef} className="lg-modal dlg-shell dlg-wide" onCancel={e => { e.preventDefault(); onClose(); }}>
@@ -8017,10 +8091,10 @@
           const sold = st.k === "Sold", coming = st.k === "Awaiting Delivery";
           const cost = (+d.deviceCost || 0) + (+d.partsCost || 0);
           const price = priceOf(d), gain = price - cost;
-          let jobIdx = d.linkedJobId ? state.jobs.findIndex(j => j.id == d.linkedJobId) : -1;
-          if (jobIdx < 0 && d.id) jobIdx = state.jobs.findIndex(j => j.linkedStockId === d.id && j.status !== "Cancelled");
+          const jobIdx = jobIndexForStock(state, d);
           const job = state.jobs[jobIdx];
-          const tests = job ? state.tests.filter(t => t.job && t.job == job.id) : [];
+          // A job can hold tests for another device, so only count those with no device or this one
+          const tests = state.tests.filter(t => (t.stockId ? t.stockId === d.id : job && t.job && t.job == job.id));
           const batch = exp ? state.stock.map((s, i) => ({ s, i })).filter(x => x.i !== stockIndex && x.s.cat !== "Parts" && x.s.linkedExpenseId === exp.id) : [];
           status = st.label;
           color = st.c;
@@ -8044,9 +8118,7 @@
                 ["Expected price", +d.predicted > 0 && +d.predicted !== price ? money(d.predicted) : ""]
               ]))}
               {job && section(sold ? "Sold to" : "Job", go("job", "user", plainText(job.customer) || "Unnamed", jobNote(job), money(job.price), openJob(jobIdx)))}
-              {tests.length > 0 && section("QA tests", tests.map((t, i) => (
-                <div key={i} className="sd-test"><b className={{ Passed: "good", Failed: "bad" }[t.result || "Passed"] || "warn"}>{t.result || "Passed"}</b><span>{benchTitle(t.name) || "Test"}</span><small>{shortDate(t.date)}</small></div>
-              )))}
+              {tests.length > 0 && section("QA tests", <div className="qt-list">{tests.map((t, i) => <LinkedTest key={i} test={t} job={state.jobs[testJobIndex(state, t)]} />)}</div>)}
               {purchase}
               {batch.length > 0 && section("From the same order", batch.map(({ s, i }) => go(i, "box", plainText(s.name), statusInfo(s).label, priceOf(s) ? money(priceOf(s)) : "", () => onOpenStock(i))))}
             </Fragment>
@@ -8978,10 +9050,8 @@
                       <span className="form-section-title">1 · Hardware Test Setup</span>
                       <div className="form-grid-2">
                         <label>
-                          Linked job
-                          <select value={String(form.job ?? 0)} onChange={e => setForm({ ...form, job: Number(e.target.value) })}>
-                            {state.jobs.map(j => <option key={j.id} value={String(j.id)}>#{j.id} {j.customer}</option>)}
-                          </select>
+                          Linked device or job
+                          <TestLinkPicker state={state} test={form} onPick={link => setForm({ ...form, ...link })} />
                         </label>
                         <label>Date<input type="date" value={form.date || ""} onChange={e => setForm({ ...form, date: e.target.value })} /></label>
                       </div>
@@ -10183,7 +10253,8 @@
           const item = state[key][idx];
           if (!item) return;
           const job = item.job && state.jobs.find(j => String(j.id) === String(item.job));
-          const about = job ? ` for ${plainText(job.customer) || `job #${job.id}`}` : "";
+          const device = kind === "tests" && !job ? testDeviceName(state, item) : "";
+          const about = device ? ` for ${device}` : job ? ` for ${plainText(job.customer) || `job #${job.id}`}` : "";
           const what = {
             exp: `"${plainText(item.name) || "this expense"}"`,
             stock: `"${plainText(item.name) || "this item"}"`,
@@ -10199,12 +10270,15 @@
               setEntityModal({ kind: null, index: null, presetCat: null });
               // Links that the delete clears, so that Undo can put them back
               const boughtIds = kind === "exp" && item.id ? state.stock.filter(s => s.linkedExpenseId === item.id).map(s => s.id) : [];
+              const buyer = kind === "stock" ? state.jobs[jobIndexForStock(state, item)] : null;
+              const moved = t => buyer && item.id && t.stockId === item.id;
               const soldJobs = kind === "stock" && item.id ? state.jobs.filter(j => j.linkedStockId === item.id).map(j => [j.id, j.linkedStockName]) : [];
               updateState(prev => ({
                 ...prev,
                 [key]: prev[key].filter((_, i) => i !== idx),
                 ...(kind === "exp" ? { stock: prev.stock.map(s => (item.id && s.linkedExpenseId === item.id ? { ...s, linkedExpenseId: "" } : s)) } : {}),
-                ...(kind === "stock" ? { jobs: prev.jobs.map(j => (item.id && j.linkedStockId === item.id ? { ...j, linkedStockId: "", linkedStockName: "" } : j)) } : {})
+                ...(kind === "stock" ? { jobs: prev.jobs.map(j => (item.id && j.linkedStockId === item.id ? { ...j, linkedStockId: "", linkedStockName: "" } : j)) } : {}),
+                ...(buyer ? { tests: prev.tests.map(t => (moved(t) && !Number(t.job) ? { ...t, job: buyer.id } : t)) } : {})
               }));
               notify(`Deleted ${what}`, () => updateState(prev => {
                 const list = [...prev[key]];
@@ -10212,6 +10286,7 @@
                 return {
                   ...prev,
                   [key]: list,
+                  ...(buyer ? { tests: prev.tests.map(t => (moved(t) && t.job == buyer.id ? { ...t, job: 0 } : t)) } : {}),
                   ...(boughtIds.length ? { stock: prev.stock.map(s => (boughtIds.includes(s.id) && !s.linkedExpenseId ? { ...s, linkedExpenseId: item.id } : s)) } : {}),
                   ...(soldJobs.length ? { jobs: prev.jobs.map(j => {
                     const was = soldJobs.find(x => x[0] === j.id);
@@ -10770,6 +10845,7 @@
                       onDeleteTest={idx => handleDeleteEntity("tests", idx)}
                       onAddTest={jobId => setEntityModal({ kind: "tests", index: null, presetCat: null, presetJob: jobId })}
                       onOpenJob={idx => setInspectJobIdx(idx)}
+                      onOpenStock={setInspectStockIdx}
                     />
                   )}
                   {tab === "diag" && (
