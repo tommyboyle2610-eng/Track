@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!-- saved from url=(0034)https://tracker.secondlife-uk.com/ -->
 <html lang="en-GB" style="--font-main: 'Plus Jakarta Sans', system-ui, sans-serif; --ac: #00ff88; --lime: #a3e635; --grad: linear-gradient(135deg, #00ff88, #a3e635); --bg-glow: rgba(0, 255, 136, 0.16);"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,10 +6,10 @@
     <meta name="description" content="Workshop repair business tracker for Second Life UK (TMR Mods &amp; Repairs) with jobs, telemetry analytics, seller-grouped device sourcing, expenses, stock inventory, diary notes, QA testing, cloud sync, and Gemini AI intelligence.">
     <link rel="preconnect" href="https://fonts.googleapis.com/">
     <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin=""></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin=""></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;700;800&family=Outfit:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1338,6 +1337,12 @@
 
       .qa-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; margin-bottom: 14px; }
       .qa-top > div { padding: 12px 16px; }
+.qa-sec + .qa-sec { margin-top: 22px; }
+.qa-sh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 10px; }
+.qa-sh h3 { display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+.qa-sh h3 svg { color: var(--good); align-self: center; }
+.qa-sh small { flex: 1; min-width: 200px; color: var(--mu); font-size: 13px; }
+.qa-sh em { margin-left: auto; color: var(--mu); font: 700 14px "JetBrains Mono", monospace; font-style: normal; }
       .qa-rate { display: flex; align-items: center; gap: 16px; }
       .qa-rate > b { font: 800 28px/1.2 "JetBrains Mono", monospace; letter-spacing: -.06em; }
       .qa-rate > div { flex: 1; }
@@ -4943,6 +4948,12 @@
         const byKind = found.filter(t => !kind || t._kind === kind);
         const fits = (t, r) => !r || (r === "proof" ? isWebLink(t.drive) : resultOf(t) === r);
         const list = sortByDate(byKind.filter(t => fits(t, result)), state.settings.sortOrder);
+        // Tests on a stock device that hasn't sold yet get their own section. Once the device sells,
+        // its job is found and the test moves down to the customer tests on its own
+        const onStock = t => !!t.stockId && !t._job && t._stockAt >= 0 && state.stock[t._stockAt].status !== "Sold";
+        const stockList = list.filter(onStock);
+        const jobList = list.filter(t => !onStock(t));
+        const sellerOf = d => plainText(d.seller || state.expenses.find(e => e.id && e.id === d.linkedExpenseId)?.seller);
         const kinds = DEVICE_KINDS.filter(k => k === kind || all.some(t => t._kind === k));
 
         const tally = ["Passed", "Partial", "Failed"].map(r => [r, all.filter(t => resultOf(t) === r).length, { Passed: "good", Partial: "warn", Failed: "bad" }[r]]);
@@ -4953,6 +4964,39 @@
         const checks = name => {
           const bits = plainText(name).split(/\s*,\s*(?:and\s+)?|\s+and\s+/i).filter(Boolean);
           return bits.length > 1 && bits.every(b => b.length <= 34) ? bits : null;
+        };
+
+        const card = (t, i, stock) => {
+          const bench = readBench(t.notes);
+          const bits = bench ? null : checks(t.name);
+          const res = resultOf(t);
+          const dev = stock ? state.stock[t._stockAt] : null;
+          const seller = dev ? sellerOf(dev) : "";
+          return (
+            <article key={t._i} className={`tb-box nt tb-in r-${res}`} style={{ "--i": i }}>
+              <div className="nt-top">
+                <DayBlock date={t.date} />
+                {stock
+                  ? (
+                    <div className="nt-who">
+                      <h4><button type="button" title="Open this device in stock" onClick={() => onOpenStock(t._stockAt)}>{t._device || "Stock device"}</button></h4>
+                      <small title={seller ? `Bought from ${seller}` : "No seller recorded"}>{seller ? `From ${seller}` : "No seller recorded"}{dev.platform ? ` · ${plainText(dev.platform)}` : ""}</small>
+                    </div>
+                  )
+                  : <NoteWho job={t._job} title={t._device} fallback="Bench test" onOpen={() => onOpenJob(t._at)} />}
+              </div>
+              {bits
+                ? <div className="nt-body qa-checks">{bits.map((b, k) => <span key={k}>{res === "Passed" && <Icon name="check" size={11} />}{b}</span>)}</div>
+                : t.name && !(bench && t.stockId && t._job) && <div className="nt-body"><b>{benchTitle(t.name)}</b></div>}
+              {bench ? <BenchReport report={bench} /> : t.notes && <NoteText text={t.notes} />}
+              <div className="nt-foot">
+                <b className={{ Passed: "good", Failed: "bad" }[res] || "warn"}>{res}</b>
+                {isWebLink(t.drive) && <a className="tb-link" href={t.drive} target="_blank" rel="noopener noreferrer"><Icon name="link" size={12} /><span>Video</span></a>}
+                {t._stockAt >= 0 && <button type="button" className="tb-link" title={`Open ${t._device} in stock`} onClick={() => onOpenStock(t._stockAt)}><Icon name="box" size={12} /><span>{t._job ? "Linked device" : STOCK_STATUSES.find(s => s.k === state.stock[t._stockAt].status)?.label || "In stock"}</span></button>}
+                <div className="tb-acts"><EditDelete what="test" onEdit={() => onEditTest(t._i)} onDelete={() => onDeleteTest(t._i)} /></div>
+              </div>
+            </article>
+          );
         };
 
         return (
@@ -4985,26 +5029,27 @@
             />
 
             {!list.length && <div className="tb-box tb-none">No QA logs match.</div>}
-            <div className="nt-grid">{list.map((t, i) => {
-                const bench = readBench(t.notes);
-                const bits = bench ? null : checks(t.name);
-                const res = resultOf(t);
-                return (
-                  <article key={t._i} className={`tb-box nt tb-in r-${res}`} style={{ "--i": i }}>
-                    <div className="nt-top"><DayBlock date={t.date} /><NoteWho job={t._job} title={t._device} fallback="Bench test" onOpen={() => onOpenJob(t._at)} /></div>
-                    {bits
-                      ? <div className="nt-body qa-checks">{bits.map((b, k) => <span key={k}>{res === "Passed" && <Icon name="check" size={11} />}{b}</span>)}</div>
-                      : t.name && !(bench && t.stockId && t._job) && <div className="nt-body"><b>{benchTitle(t.name)}</b></div>}
-                    {bench ? <BenchReport report={bench} /> : t.notes && <NoteText text={t.notes} />}
-                    <div className="nt-foot">
-                      <b className={{ Passed: "good", Failed: "bad" }[res] || "warn"}>{res}</b>
-                      {isWebLink(t.drive) && <a className="tb-link" href={t.drive} target="_blank" rel="noopener noreferrer"><Icon name="link" size={12} /><span>Video</span></a>}
-                      {t._stockAt >= 0 && <button type="button" className="tb-link" title={`Open ${t._device} in stock`} onClick={() => onOpenStock(t._stockAt)}><Icon name="box" size={12} /><span>{t._job ? "Linked device" : STOCK_STATUSES.find(s => s.k === state.stock[t._stockAt].status)?.label || "In stock"}</span></button>}
-                      <div className="tb-acts"><EditDelete what="test" onEdit={() => onEditTest(t._i)} onDelete={() => onDeleteTest(t._i)} /></div>
-                    </div>
-                  </article>
-                );
-              })}</div>
+            {stockList.length > 0 && (
+              <section className="qa-sec">
+                <div className="qa-sh">
+                  <h3><Icon name="box" size={15} /> Stock devices</h3>
+                  <small>Tested before sale. Each one moves to its customer's job once it sells</small>
+                  <em>{stockList.length}</em>
+                </div>
+                <div className="nt-grid">{stockList.map((t, i) => card(t, i, true))}</div>
+              </section>
+            )}
+            {jobList.length > 0 && (
+              <section className="qa-sec">
+                {stockList.length > 0 && (
+                  <div className="qa-sh">
+                    <h3><Icon name="user" size={15} /> Customer jobs and bench tests</h3>
+                    <em>{jobList.length}</em>
+                  </div>
+                )}
+                <div className="nt-grid">{jobList.map((t, i) => card(t, i, false))}</div>
+              </section>
+            )}
           </div>
         );
       };
@@ -11158,5 +11203,6 @@
       ReactDOM.createRoot(document.getElementById("root")).render(<App />);
     </script>
   
+
 
 </body></html>
