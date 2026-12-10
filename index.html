@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- saved from url=(0034)https://tracker.secondlife-uk.com/ -->
 <html lang="en-GB" style="--font-main: 'Plus Jakarta Sans', system-ui, sans-serif; --ac: #00ff88; --lime: #a3e635; --grad: linear-gradient(135deg, #00ff88, #a3e635); --bg-glow: rgba(0, 255, 136, 0.16);"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6,13 +7,13 @@
     <meta name="description" content="Workshop repair business tracker for Second Life UK (TMR Mods &amp; Repairs) with jobs, telemetry analytics, seller-grouped device sourcing, expenses, stock inventory, diary notes, QA testing, cloud sync, and Gemini AI intelligence.">
     <link rel="preconnect" href="https://fonts.googleapis.com/">
     <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;700;800&family=Outfit:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
-    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
-    <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <link href="./Second Life UK _ Repair Business Tracker_files/css2" rel="stylesheet">
+    <script src="./Second Life UK _ Repair Business Tracker_files/react.production.min.js.download"></script>
+    <script src="./Second Life UK _ Repair Business Tracker_files/react-dom.production.min.js.download"></script>
+    <script src="./Second Life UK _ Repair Business Tracker_files/babel.min.js.download"></script>
+    <script src="./Second Life UK _ Repair Business Tracker_files/firebase-app-compat.js.download"></script>
+    <script src="./Second Life UK _ Repair Business Tracker_files/firebase-firestore-compat.js.download"></script>
+    <script src="./Second Life UK _ Repair Business Tracker_files/firebase-auth-compat.js.download"></script>
     <style>
       *, *:after, *:before {
         box-sizing: border-box;
@@ -1777,8 +1778,10 @@
       .rig-dish { fill: none; stroke: #ffffff1c; stroke-width: 2; }
       .rig-tl { fill: #c5d0d6; }
       .rig-tl.full { fill: #04120b; }
-      .rig-touch circle { fill: var(--good); }
-      .rig-touch circle:first-child { opacity: .3; }
+      /* Finger marks get their own colour so they still show on a pressed (green) pad */
+      .rig-touch circle { fill: #0b6b3a; }
+      .rig-touch circle:first-child { opacity: .45; }
+      .rig-touch circle:last-child { stroke: #fff; stroke-width: 2; }
 
       /* One button: off, tested (dark with a lit mark), pressed (fully lit) */
       .pk { --k: #e9eef1; --ks: #aab6bd; --kg: #55636c; }
@@ -2574,7 +2577,7 @@
         body.fx *, body.fx *::before, body.fx *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; }
       }
     </style>
-  </head>
+<link rel="prefetch"></head>
   <body class="fx">
     <div id="root"></div>
 
@@ -4895,8 +4898,9 @@
           if (v.startsWith("stock:")) onPick({ job: 0, stockId: id, stockName: plainText(devices.find(s => s.id === id)?.name) });
           else onPick({ job: Number(id) || 0, stockId: "", stockName: "" });
         };
-        // Only devices that are here to test, plus the one already linked so editing an old log doesn't lose it
-        const here = devices.filter(s => !["Sold", "Awaiting Delivery"].includes(s.status) || (!Number(test.job) && s.id === test.stockId));
+        // Only stocked devices that have no QA log yet, plus the one already linked so editing an old log doesn't lose it
+        const logged = new Set(state.tests.map(t => t.stockId).filter(Boolean));
+        const here = devices.filter(s => (!["Sold", "Awaiting Delivery"].includes(s.status) && !logged.has(s.id)) || (!Number(test.job) && s.id === test.stockId));
         return (
           <select {...rest} value={value} onChange={e => pick(e.target.value)}>
             <option value="">Not linked, just a bench test</option>
@@ -5061,12 +5065,47 @@
       };
       const isDualSenseMic = d => /dualsense|wireless controller|054c/i.test(d?.label || "");
 
+      // Asks to link a DualSense directly when one is plugged in. The browser only shows
+      // its device list straight after a click, so the Link button is that click
+      const HidLinkPrompt = ({ open, onLink, onClose }) => {
+        const dlgRef = useRef(null);
+        useEffect(() => {
+          const el = dlgRef.current;
+          if (!el) return;
+          if (open) { if (!el.open) el.showModal(); }
+          else if (el.open) el.close();
+        }, [open]);
+        return (
+          <dialog ref={dlgRef} className="dlg-shell" onCancel={e => { e.preventDefault(); onClose(); }}>
+            <div className="dlg-form">
+              <div className="dlg-header">
+                <div>
+                  <h3>DualSense connected</h3>
+                  <p className="dlg-subtitle">Link it directly to test vibration, triggers, touchpad and calibration</p>
+                </div>
+                <button type="button" className="ib" title="Close" onClick={onClose}><Icon name="x" size={15} /></button>
+              </div>
+              <div className="dlg-body">
+                <p style={{ margin: 0, color: "var(--mu)", fontSize: 13.5 }}>Press Link controller, then pick the DualSense from the list your browser shows and press Connect. You only need to do this once per controller.</p>
+              </div>
+              <div className="dlg-footer">
+                <button type="button" className="b" onClick={onClose}>Not now</button>
+                <button type="button" className="b pri" onClick={onLink} autoFocus><Icon name="link" size={14} /> Link controller</button>
+              </div>
+            </div>
+          </dialog>
+        );
+      };
+
       const DeviceDiagnosticsView = ({ state, onSaveTestResult }) => {
         const [layoutOverride, setLayoutOverride] = useState("auto");
         const [padInfo, setPadInfo] = useState(null);
         const [hidDeviceInfo, setHidDeviceInfo] = useState(null);
         const [hidBlocked, setHidBlocked] = useState(false);
         const [linkMsg, setLinkMsg] = useState("");
+        const [hidAsk, setHidAsk] = useState(false);
+        const hidAskDismissedRef = useRef(false);
+        useEffect(() => { if (hidDeviceInfo) setHidAsk(false); }, [hidDeviceInfo]);
         const [hapticIntensity, setHapticIntensity] = useState(0.8);
         const [activeHaptic, setActiveHaptic] = useState("");
         const [hapticMsg, setHapticMsg] = useState("Pick something to test.");
@@ -5501,6 +5540,13 @@
               pendingGestureRef.current = false;
               return;
             }
+            // Without a fresh click the browser refuses to show its device list, so ask instead
+            if (navigator.userActivation && !navigator.userActivation.isActive) {
+              pendingGestureRef.current = false;
+              const pad = findDualSensePad();
+              if (pad && /dualsense|0ce6|0df2/i.test(pad.id || "") && !hidAskDismissedRef.current) setHidAsk(true);
+              return;
+            }
             await connectDualSenseHidRef.current?.();
           } catch {} finally {
             autoPromptingRef.current = false;
@@ -5509,6 +5555,13 @@
 
         useEffect(() => {
           const onConnect = () => tryAutoConnect();
+          // A controller unplugged: ask again next time one is plugged in
+          const onPadGone = () => {
+            if (findDualSensePad()) return;
+            hidAskDismissedRef.current = false;
+            setHidAsk(false);
+          };
+          window.addEventListener("gamepaddisconnected", onPadGone);
           window.addEventListener("gamepadconnected", onConnect);
           navigator.hid?.addEventListener?.("connect", onConnect);
           tryAutoConnect();
@@ -5528,6 +5581,7 @@
 
           return () => {
             clearInterval(padPoll);
+            window.removeEventListener("gamepaddisconnected", onPadGone);
             window.removeEventListener("gamepadconnected", onConnect);
             navigator.hid?.removeEventListener?.("connect", onConnect);
             window.removeEventListener("pointerdown", retry, true);
@@ -6363,6 +6417,11 @@
 
         return (
           <div className="tb tb2 rig">
+            <HidLinkPrompt
+              open={hidAsk && !hidDeviceInfo}
+              onLink={() => { setHidAsk(false); connectDualSenseHid(); }}
+              onClose={() => { hidAskDismissedRef.current = true; setHidAsk(false); }}
+            />
             <div className="tb-head">
               <h2><span className="gradient-emerald-text">Diagnostics</span></h2>
               <div>
@@ -10758,6 +10817,9 @@
               unlocked={unlocked}
               onUnlock={() => {
                 try { window.sessionStorage.setItem(UNLOCK_KEY, "true"); } catch {}
+                // Always land on the jobs after signing in
+                setTab("jobs");
+                setSearchQuery("");
                 setUnlocked(true);
               }}
             />
@@ -11203,6 +11265,7 @@
       ReactDOM.createRoot(document.getElementById("root")).render(<App />);
     </script>
   
+
 
 
 </body></html>
