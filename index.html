@@ -4343,8 +4343,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       @keyframes dlgPart { from { opacity: 0; transform: translateY(14px); } }
 
       /* Panels on the other tabs arrive in the same way */
-      body.fx :is(.jl-stats .stat, .st-p, .tb-in) { animation: panelIn .6s var(--ease-out) backwards; animation-delay: calc(min(var(--i, 0), 10) * 45ms); }
-      @keyframes panelIn { from { opacity: 0; transform: translateY(26px) scale(.985); } }
+      body.fx :is(.jl-stats .stat, .st-p, .tb-in) { animation: panelIn .38s var(--ease-out) backwards; animation-delay: calc(min(var(--i, 0), 8) * 18ms); }
+      @keyframes panelIn { from { opacity: 0; transform: translate3d(var(--tab-dx, 0px), 18px, 0) scale(.988); } }
       #cloud-status:not([data-state="Synced"])::before { background: #ffb020; box-shadow: none; }
       @media (width > 720px) { header .srch { flex-shrink: 60; } }
       @media (720px < width < 1340px) { header nav { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 20px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 20px), transparent); padding-right: 14px !important; } }
@@ -4357,7 +4357,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
          --bar-top and --bar-end are the edges of the bar on screen; the script at the end of the page keeps them right. */
       :root { --bar-top: 20px; --bar-end: 76px; --warp-offset: 26px; --warp-at: calc(var(--bar-end) + var(--warp-offset)); }
       @media (width <= 720px) { :root { --bar-top: 14px; --bar-end: 156px; --warp-offset: 20px; } }
-      @keyframes jlRise { from { transform: translateY(34px); } }
+      @keyframes jlRise { from { opacity: 0; transform: translate3d(var(--tab-dx, 0px), 22px, 0); } }
       @keyframes warpIn { from { opacity: 0; transform: perspective(1100px) translate3d(0, 26px, -150px) rotateX(-38deg); transform-origin: 50% 0; } 45% { opacity: 1; } to { opacity: 1; transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg); transform-origin: 50% 0; } }
       @keyframes warpOut { from { transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg); transform-origin: 50% 100%; } to { transform: perspective(1100px) translate3d(0, 0, -150px) rotateX(46deg); transform-origin: 50% 100%; } }
       @keyframes warpSlabIn { from { opacity: 0; transform: perspective(1400px) translateZ(-90px) rotateX(-7deg); transform-origin: 50% 0; } 50% { opacity: 1; } to { opacity: 1; transform: perspective(1400px) translateZ(0) rotateX(0deg); transform-origin: 50% 0; } }
@@ -4899,6 +4899,219 @@ body.fx .tb.pn-news .pn-all { animation: pnRise .45s .35s var(--ease-out) backwa
 @media (prefers-reduced-motion: reduce) {
   body.fx .tb.pn-news :is(.pn-card, .pn-card > div, .pn-card > .ntc-x, .tb-ic, .tb-ic::after, .pn-all) { animation: none; }
 }
+
+/* ===== Scripts & Provisioning Hub (Refined Frosted Glass UI) ===== */
+.scr-wrap { display: grid; gap: 18px; }
+
+/* Top bar: airy, borderless-feel header inside a single glass strip */
+.scr-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; padding: 18px 22px; }
+.scr-top-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.scr-top-ic { width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--ac) 16%, transparent); color: var(--ac); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac) 34%, transparent); }
+.scr-top-copy h2 { margin: 0; font-size: clamp(18px, 2vw, 22px); font-weight: 800; letter-spacing: -.02em; color: var(--tx); }
+.scr-top-copy p { margin: 2px 0 0; font-size: 13px; color: var(--mu); }
+.scr-top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.scr-top-right .seg { width: auto; flex-shrink: 0; }
+.scr-top-right .seg button { flex: 0 0 auto; padding: 8px 14px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.scr-panel .seg button { padding: 7px 12px; white-space: nowrap; }
+
+/* Builder 2-column layout */
+.scr-builder { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, .82fr); gap: 18px; align-items: start; }
+@media (max-width: 1040px) { .scr-builder { grid-template-columns: 1fr; } }
+.scr-col { display: grid; gap: 18px; min-width: 0; }
+.scr-sticky { position: sticky; top: 94px; }
+html.sl-app .scr-sticky { top: 18px; }
+
+/* Section panels: generous padding, soft hairlines */
+.scr-panel { padding: 20px 22px; display: grid; gap: 16px; }
+.scr-phead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.scr-phead-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.scr-step { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px "JetBrains Mono", monospace; background: color-mix(in srgb, var(--ac) 18%, transparent); color: var(--ac); flex-shrink: 0; }
+.scr-phead h3 { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--tx); }
+.scr-phead small { color: var(--mu); font-size: 12.5px; }
+
+/* Preset cards: soft pills with subtle glow */
+.scr-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
+.scr-preset { display: flex; align-items: center; gap: 11px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--tx) 3%, transparent); color: var(--tx); text-align: left; cursor: pointer; transition: transform .22s var(--ease-out), border-color .2s, background-color .2s, box-shadow .22s; }
+.scr-preset:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--ac) 48%, var(--line)); background: color-mix(in srgb, var(--ac) 7%, transparent); }
+.scr-preset.on { border-color: color-mix(in srgb, var(--ac) 68%, transparent); background: color-mix(in srgb, var(--ac) 13%, transparent); box-shadow: 0 10px 26px -16px color-mix(in srgb, var(--ac) 75%, transparent); }
+.scr-preset-ic { font-size: 20px; line-height: 1; flex-shrink: 0; }
+.scr-preset b { display: block; font-size: 13.5px; font-weight: 700; color: var(--tx); }
+.scr-preset small { display: block; font-size: 11.5px; color: var(--mu); margin-top: 1px; }
+
+/* Saved profile pills */
+.scr-chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.scr-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--tx) 3.5%, transparent); color: var(--mu); font: 600 12px var(--font-main); cursor: pointer; transition: all .18s var(--ease-out); }
+.scr-chip:hover { color: var(--tx); border-color: color-mix(in srgb, var(--ac) 45%, var(--line)); background: color-mix(in srgb, var(--ac) 8%, transparent); }
+.scr-chip.on { background: color-mix(in srgb, var(--ac) 16%, transparent); border-color: color-mix(in srgb, var(--ac) 55%, transparent); color: var(--tx); }
+.scr-chip em { font-style: normal; font-family: "JetBrains Mono", monospace; font-size: 11px; opacity: .75; }
+.scr-chip .del-x { border: 0; background: none; color: var(--mu); cursor: pointer; padding: 0 0 0 2px; font-size: 13px; line-height: 1; }
+.scr-chip .del-x:hover { color: var(--bad); }
+
+/* Search & inline inputs */
+.scr-search { position: relative; flex: 1 1 220px; min-width: 170px; }
+.scr-search input { width: 100%; padding: 9px 14px 9px 36px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--tx) 4%, transparent); color: var(--tx); font: 500 13px var(--font-main); outline: none; transition: border-color .2s, background-color .2s; }
+.scr-search input:focus { border-color: var(--ac); background: color-mix(in srgb, var(--tx) 6%, transparent); }
+.scr-search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--mu); pointer-events: none; }
+
+/* App picker pills: fluid, un-blocky chip cards */
+.scr-cat-stack { display: grid; gap: 16px; }
+.scr-cat-block { display: grid; gap: 10px; }
+.scr-cat-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.scr-cat-label b { font-size: 12.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--mu); display: flex; align-items: center; gap: 8px; }
+.scr-cat-label b span { font-family: "JetBrains Mono", monospace; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--tx) 6%, transparent); color: var(--tx); }
+.scr-cat-links { display: flex; gap: 10px; font-size: 12px; }
+.scr-cat-links button { border: 0; background: none; padding: 0; cursor: pointer; font-weight: 600; color: var(--ac); }
+.scr-cat-links button.dim { color: var(--mu); }
+.scr-cat-links button:hover { text-decoration: underline; }
+
+.scr-app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 8px; }
+.scr-app { position: relative; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 14px; border: 1px solid transparent; background: color-mix(in srgb, var(--tx) 3.5%, transparent); cursor: pointer; transition: background-color .18s, border-color .18s, transform .18s var(--ease-out); min-width: 0; text-align: left; }
+.scr-app:hover { background: color-mix(in srgb, var(--tx) 7%, transparent); transform: translateY(-1px); }
+.scr-app.on { background: color-mix(in srgb, var(--ac) 13%, transparent); border-color: color-mix(in srgb, var(--ac) 48%, transparent); }
+.scr-app.editing { border-color: color-mix(in srgb, var(--info) 34%, var(--line)); background: color-mix(in srgb, var(--info) 6%, transparent); cursor: default; }
+.scr-app.editing:hover { transform: none; }
+.scr-app-ic { font-size: 17px; line-height: 1; flex-shrink: 0; }
+.scr-app-txt { flex: 1; min-width: 0; }
+.scr-app-txt b { display: block; font-size: 13px; font-weight: 600; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scr-app-txt small { display: block; font: 500 10.5px "JetBrains Mono", monospace; color: var(--mu); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scr-app.on .scr-app-txt small { color: color-mix(in srgb, var(--ac) 85%, var(--tx)); }
+.scr-check { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; border: 1.5px solid color-mix(in srgb, var(--tx) 22%, transparent); color: transparent; transition: all .18s var(--ease-out); }
+.scr-app.on .scr-check { background: var(--ac); border-color: var(--ac); color: #06110b; }
+.scr-app-edit-acts { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.scr-app-hover-edit { opacity: 0; transition: opacity .15s; }
+.scr-app:hover .scr-app-hover-edit, .scr-app:focus-within .scr-app-hover-edit { opacity: 1; }
+.scr-edit-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 13px; border-radius: 13px; border: 1px solid color-mix(in srgb, var(--info) 35%, transparent); background: color-mix(in srgb, var(--info) 9%, transparent); font-size: 12.5px; color: var(--tx); }
+
+/* Sleek Toggle Switches for Windows Tweaks */
+.scr-tweak-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px 14px; }
+.scr-tweak-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--tx) 3%, transparent); cursor: pointer; transition: background-color .18s; }
+.scr-tweak-row:hover { background: color-mix(in srgb, var(--tx) 6.5%, transparent); }
+.scr-tweak-row.on { background: color-mix(in srgb, var(--ac) 9%, transparent); }
+.scr-tweak-copy { min-width: 0; }
+.scr-tweak-copy b { display: block; font-size: 13px; font-weight: 600; color: var(--tx); }
+.scr-tweak-copy small { display: block; font-size: 11.5px; color: var(--mu); margin-top: 1px; }
+.scr-switch { position: relative; width: 38px; height: 22px; flex-shrink: 0; border-radius: 999px; background: color-mix(in srgb, var(--tx) 16%, transparent); transition: background-color .22s var(--ease-out); }
+.scr-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--tx); opacity: .75; transition: transform .22s var(--ease-out), background-color .2s, opacity .2s; }
+.scr-tweak-row.on .scr-switch { background: var(--ac); }
+.scr-tweak-row.on .scr-switch::after { transform: translateX(16px); background: #06110b; opacity: 1; }
+
+/* Right-hand Build Summary & Export Card */
+.scr-summary-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.scr-snum { padding: 12px 14px; border-radius: 15px; background: color-mix(in srgb, var(--tx) 4%, transparent); }
+.scr-snum b { display: block; font: 800 22px/1.1 "JetBrains Mono", monospace; color: var(--ac); }
+.scr-snum small { display: block; font-size: 12px; color: var(--mu); margin-top: 3px; }
+
+.scr-queue-box { display: flex; flex-wrap: wrap; gap: 6px; max-height: 190px; overflow-y: auto; padding: 2px 0; }
+.scr-qpill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--tx) 5.5%, transparent); border: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--tx); }
+.scr-qpill button { border: 0; background: none; color: var(--mu); cursor: pointer; padding: 0; font-size: 13px; line-height: 1; }
+.scr-qpill button:hover { color: var(--bad); }
+
+.scr-export-acts { display: grid; gap: 8px; }
+.scr-export-row { display: flex; gap: 8px; }
+.scr-export-row .b { flex: 1; justify-content: center; }
+
+.scr-code-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--tx) 3.5%, transparent); color: var(--mu); font: 600 12.5px var(--font-main); cursor: pointer; transition: color .18s, border-color .18s; }
+.scr-code-toggle:hover { color: var(--tx); border-color: color-mix(in srgb, var(--ac) 40%, var(--line)); }
+.scr-code { margin: 0; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, #000 44%, transparent); color: var(--tx); font: 500 11.5px/1.55 "JetBrains Mono", monospace; max-height: 380px; overflow: auto; white-space: pre; tab-size: 4; }
+body.light .scr-code { background: color-mix(in srgb, #0f172a 6%, #ffffff); }
+.scr-help { font-size: 12px; color: var(--mu); line-height: 1.5; }
+.scr-help code { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--ac); background: color-mix(in srgb, var(--ac) 10%, transparent); padding: 1px 6px; border-radius: 6px; }
+
+.scr-inline-form { display: flex; gap: 8px; }
+.scr-inline-form input { flex: 1; min-width: 0; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--tx) 4.5%, transparent); color: var(--tx); font: 500 12.5px "JetBrains Mono", monospace; outline: none; }
+.scr-inline-form input:focus { border-color: var(--ac); }
+
+/* Tools Directory: clean horizontal list rows like StockView (no heavy boxes) */
+.scr-dir-bar { display: grid; gap: 12px; padding: 16px 20px; }
+.scr-dir-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.scr-cat-card { overflow: hidden; }
+.scr-cat-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; cursor: pointer; user-select: none; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--tx) 2.5%, transparent); transition: background-color .18s; }
+.scr-cat-head:hover { background: color-mix(in srgb, var(--tx) 5%, transparent); }
+.scr-cat-card.shut .scr-cat-head { border-bottom: 0; }
+.scr-cat-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.scr-cat-title h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--tx); }
+.scr-cat-title em { font-style: normal; font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--mu); }
+
+.scr-list { display: grid; }
+.scr-item { display: grid; grid-template-columns: 38px minmax(0, 1.3fr) minmax(0, 1.2fr) auto; align-items: center; gap: 12px 16px; padding: 12px 20px; border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent); transition: background-color .16s; }
+.scr-item:last-child { border-bottom: 0; }
+.scr-item:hover { background: color-mix(in srgb, var(--tx) 4%, transparent); }
+.scr-item.picked { background: color-mix(in srgb, var(--ac) 6.5%, transparent); }
+@media (max-width: 860px) { .scr-item { grid-template-columns: 36px minmax(0, 1fr) auto; } .scr-item-desc { grid-column: 2 / 4; } }
+.scr-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; background: color-mix(in srgb, var(--tx) 6%, transparent); }
+.scr-item-main { min-width: 0; }
+.scr-item-main h4 { margin: 0; font-size: 14px; font-weight: 700; color: var(--tx); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.scr-wg { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; padding: 2px 8px; border-radius: 999px; border: 0; background: color-mix(in srgb, var(--info) 13%, transparent); color: var(--info); font: 600 11px "JetBrains Mono", monospace; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background-color .15s; }
+.scr-wg:hover { background: color-mix(in srgb, var(--info) 24%, transparent); }
+.scr-item-desc { min-width: 0; }
+.scr-item-desc p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--mu); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.scr-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.scr-tag { padding: 1px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600; background: color-mix(in srgb, var(--tx) 5.5%, transparent); color: var(--mu); }
+.scr-item-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.scr-item-acts .b { padding: 6px 11px; font-size: 12px; min-height: 32px; text-decoration: none; }
+.scr-ib { width: 30px; height: 30px; padding: 0; border-radius: 999px; border: 0; background: transparent; color: var(--mu); display: grid; place-items: center; cursor: pointer; transition: all .15s; }
+.scr-ib:hover { color: var(--tx); background: color-mix(in srgb, var(--tx) 9%, transparent); }
+.scr-ib.pin.on { color: var(--warn); }
+.scr-ib.del:hover { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+
+/* Modals */
+.scr-modal-backdrop { position: fixed; inset: 0; z-index: 950; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); display: grid; place-items: center; padding: 20px; }
+.scr-modal { width: min(540px, 100%); max-height: 88vh; overflow-y: auto; border-radius: 24px; border: 1px solid var(--edge); background: var(--lg-modal); box-shadow: var(--shine), 0 28px 60px -20px #000c; -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%); padding: 22px 24px; display: grid; gap: 14px; color: var(--tx); }
+.scr-modal h3 { margin: 0; font-size: 17px; font-weight: 800; }
+.scr-field { display: grid; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--mu); }
+.scr-field input, .scr-field select, .scr-field textarea { width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--tx) 5%, transparent); color: var(--tx); font: 500 13.5px var(--font-main); outline: none; }
+.scr-field input:focus, .scr-field select:focus, .scr-field textarea:focus { border-color: var(--ac); }
+.scr-emoji-grid { display: flex; flex-wrap: wrap; gap: 5px; max-height: 120px; overflow-y: auto; padding: 8px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--tx) 4%, transparent); }
+.scr-emoji-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid transparent; background: transparent; font-size: 17px; cursor: pointer; display: grid; place-items: center; }
+.scr-emoji-btn:hover { background: color-mix(in srgb, var(--ac) 16%, transparent); border-color: color-mix(in srgb, var(--ac) 45%, transparent); }
+.scr-cat-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; background: color-mix(in srgb, var(--tx) 4%, transparent); }
+
+/* Embedded AI Assistant inside Script Builder */
+.scr-ai-shell { display: grid; grid-template-rows: auto 1fr auto; min-height: 360px; max-height: 520px; overflow: hidden; }
+.scr-ai-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--tx) 2.5%, transparent); }
+.scr-ai-head-left { display: flex; align-items: center; gap: 10px; }
+.scr-ai-head-left h3 { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--tx); }
+.scr-ai-head-left small { display: block; font-size: 11.5px; color: var(--mu); }
+.scr-ai-head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+.scr-ai-msgs { overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 11px; }
+.scr-ai-empty { margin: auto; max-width: 100%; text-align: center; display: grid; gap: 10px; padding: 8px 4px; }
+.scr-ai-empty h4 { margin: 0; font-size: 15px; font-weight: 700; color: var(--tx); }
+.scr-ai-empty p { margin: 0; font-size: 12.5px; color: var(--mu); line-height: 1.45; }
+.scr-ai-prompts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 2px; }
+
+.scr-msg { display: grid; gap: 8px; max-width: 92%; }
+body.fx .scr-msg { animation: aiIn .35s var(--ease-out); }
+.scr-msg.user { align-self: flex-end; justify-items: end; }
+.scr-msg.model { align-self: flex-start; justify-items: start; width: 100%; }
+.scr-bubble { padding: 11px 15px; border-radius: 18px; font-size: 13.5px; line-height: 1.55; word-break: break-word; }
+.scr-msg.user .scr-bubble { white-space: pre-wrap; background: color-mix(in srgb, var(--ac) 18%, transparent); border: 1px solid color-mix(in srgb, var(--ac) 42%, transparent); color: var(--tx); border-bottom-right-radius: 6px; }
+.scr-msg.model .scr-bubble { background: color-mix(in srgb, var(--tx) 5%, transparent); border: 1px solid var(--line); color: var(--tx); border-bottom-left-radius: 6px; width: 100%; }
+.scr-msg.err .scr-bubble { background: color-mix(in srgb, var(--bad) 12%, transparent); border-color: color-mix(in srgb, var(--bad) 40%, transparent); color: var(--tx); }
+.scr-ai-cards-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 0; font-size: 12px; color: var(--mu); }
+
+.scr-ai-cards { display: grid; gap: 8px; width: min(560px, 100%); }
+.scr-ai-card { display: flex; align-items: center; gap: 11px; padding: 10px 13px; border-radius: 15px; border: 1px solid color-mix(in srgb, var(--ac) 34%, var(--line)); background: color-mix(in srgb, var(--ac) 7%, transparent); }
+.scr-ai-card-info { flex: 1; min-width: 0; }
+.scr-ai-card-info b { display: block; font-size: 13.5px; color: var(--tx); }
+.scr-ai-card-info small { display: block; font-size: 11.5px; color: var(--mu); margin-top: 1px; }
+.scr-ai-card-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.scr-ai-card-acts .b { padding: 5px 10px; font-size: 12px; min-height: 30px; }
+
+.scr-ai-foot { display: flex; align-items: center; gap: 8px; margin: 0 18px 16px; padding: 6px 8px 6px 14px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--ac) 24%, var(--line)); background: color-mix(in srgb, var(--ac) 4%, transparent); transition: border-color .2s, box-shadow .2s; }
+.scr-ai-foot:focus-within { border-color: color-mix(in srgb, var(--ac) 60%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ac) 10%, transparent); }
+.scr-ai-foot input { flex: 1; min-width: 0; padding: 8px 4px; border: 0; background: none; color: var(--tx); font: 500 13.5px var(--font-main); outline: none; }
+.scr-ai-nokey { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); background: color-mix(in srgb, var(--warn) 10%, transparent); font-size: 13px; color: var(--tx); }
+
+/* ===== Stock Tab: Colour-Coded Parcel Progress (whole filled bar matches current stage) ===== */
+.tb { --pc-1: #818cf8; --pc-2: #38bdf8; --pc-3: #facc15; --pc-4: #4ade80; --pc-pickup: #2dd4bf; }
+body.light .tb { --pc-1: #4f46e5; --pc-2: #0284c7; --pc-3: #b45309; --pc-4: #15803d; --pc-pickup: #0f766e; }
+.pc-stages li.on { border-color: var(--c); }
+.pc-stages li.now { color: color-mix(in srgb, var(--c) 86%, var(--tx)); font-weight: 700; box-shadow: inset 0 6px 10px -8px var(--c); }
+.pc-steps i.on { background: var(--c); }
+
+
+
 </style>
 </head>
   <body class="fx">
@@ -6723,7 +6936,8 @@ const ICONS = {
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   gamepad: '<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>',
   landmark: '<line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
-  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>'
 };
 const Icon = ({
   name,
@@ -7098,6 +7312,10 @@ const NAV_TABS = [{
   label: "Diagnostics",
   icon: "gamepad"
 }, {
+  key: "scripts",
+  label: "Scripts",
+  icon: "terminal"
+}, {
   key: "ai",
   label: "AI",
   icon: "chat"
@@ -7111,6 +7329,7 @@ const PRIMARY_ACTIONS = {
   diary: "Add entry",
   tests: "Add test",
   diag: "See QA logs",
+  scripts: "Add tool",
   ai: "New chat"
 };
 
@@ -9286,11 +9505,11 @@ const shareParcel = (stock, item) => {
 };
 const PARCEL_STATUS = {
   NotFound: ["No scans yet", "var(--mu)", 0],
-  InfoReceived: ["Waiting to be sent", "var(--way)", 1],
-  InTransit: ["In transit", "var(--way)", 2],
-  OutForDelivery: ["Out for delivery", "var(--good)", 3],
-  AvailableForPickup: ["Ready to collect", "var(--good)", 3],
-  Delivered: ["Delivered", "var(--good)", 4],
+  InfoReceived: ["Waiting to be sent", "var(--pc-1)", 1],
+  InTransit: ["In transit", "var(--pc-2)", 2],
+  OutForDelivery: ["Out for delivery", "var(--pc-3)", 3],
+  AvailableForPickup: ["Ready to collect", "var(--pc-pickup)", 3],
+  Delivered: ["Delivered", "var(--pc-4)", 4],
   DeliveryFailure: ["Delivery missed", "var(--warn)", 3],
   Exception: ["Problem", "var(--bad)", 2],
   Expired: ["Gone quiet", "var(--warn)", 2]
@@ -18387,9 +18606,2087 @@ function loadInitialState() {
 }
 
 // Main Application Component
+
+// ==================== PC Provisioning & Scripts Hub ====================
+const SCR_LS = {
+  tools: "sluk_setup_links_v3",
+  cats: "sluk_categories_v3",
+  pins: "sluk_pins_v1",
+  collapsed: "sluk_collapsed_v1",
+  gen: "sluk_generator_v1",
+  profiles: "sluk_gen_profiles_v1",
+  ai: "sluk_scripts_ai_v1"
+};
+const SCR_WINGET_RE = /^[A-Za-z0-9][A-Za-z0-9.+_-]*\.[A-Za-z0-9.+_-]+$/;
+const SCR_DEFAULT_CATEGORIES = [
+            "System & Drivers",
+            "Browsers & Communication",
+            "Gaming",
+            "Media & Creative",
+            "Runtimes & Frameworks",
+            "Utilities & Repair",
+            "Development"
+        ];
+const SCR_DEFAULT_TOOLS = [
+            {
+                id: "1",
+                icon: "⚡",
+                title: "AtlasOS",
+                url: "https://atlasos.net/",
+                category: "System & Drivers",
+                winget: "",
+                desc: "An open-source modification designed to optimize Windows performance, reduce latency, and lower resource usage for gaming and refurb setups.",
+                tags: ["Must Have", "Drivers", "Repair"]
+            },
+            {
+                id: "2",
+                icon: "🎬",
+                title: "Stremio",
+                url: "https://www.stremio.com/",
+                category: "Media & Creative",
+                winget: "Stremio.Stremio",
+                desc: "Modern media center for video entertainment, movies, TV series, live TV, and add-ons.",
+                tags: ["Must Have", "Media"]
+            },
+            {
+                id: "3",
+                icon: "📺",
+                title: "Nuvio",
+                url: "https://nuvio.tv",
+                category: "Media & Creative",
+                winget: "Nuvio.Nuvio",
+                desc: "Sleek streaming media interface and player designed for high-resolution playback.",
+                tags: ["Media"]
+            },
+            {
+                id: "30",
+                icon: "🟢",
+                title: "NVIDIA Drivers",
+                url: "https://www.nvidia.com/download/index.aspx",
+                category: "System & Drivers",
+                winget: "Nvidia.GeForceExperience",
+                desc: "Official NVIDIA GPU graphics drivers and GeForce software downloads.",
+                tags: ["Must Have", "Drivers"]
+            },
+            {
+                id: "31",
+                icon: "🔴",
+                title: "AMD Radeon Drivers",
+                url: "https://www.amd.com/en/support",
+                category: "System & Drivers",
+                winget: "AMD.AMDSoftware",
+                desc: "Official AMD Radeon graphics card drivers and Adrenalin Edition software.",
+                tags: ["Must Have", "Drivers"]
+            },
+            {
+                id: "32",
+                icon: "🔵",
+                title: "Intel Driver & Support Assistant",
+                url: "https://www.intel.com/content/www/us/en/support/detect.html",
+                category: "System & Drivers",
+                winget: "Intel.DriverAndSupportAssistant",
+                desc: "Automatically scan and update drivers for Intel graphics, Wi-Fi, and chipsets.",
+                tags: ["Must Have", "Drivers"]
+            },
+            {
+                id: "33",
+                icon: "🚀",
+                title: "Microsoft PowerToys",
+                url: "https://github.com/microsoft/PowerToys",
+                category: "Utilities & Repair",
+                winget: "Microsoft.PowerToys",
+                desc: "Set of utilities for power users to tune and streamline Windows experience.",
+                tags: ["Must Have", "Repair"]
+            },
+            {
+                id: "34",
+                icon: "🔌",
+                title: "Ventoy",
+                url: "https://www.ventoy.net/",
+                category: "Utilities & Repair",
+                winget: "ventoy.Ventoy",
+                desc: "Open source tool to create bootable USB drive for ISO/WIM/IMG/VHD(x)/EFI files directly.",
+                tags: ["Must Have", "Repair"]
+            },
+            {
+                id: "35",
+                icon: "🗜️",
+                title: "WinRAR",
+                url: "https://www.win-rar.com/",
+                category: "Utilities & Repair",
+                winget: "RARLab.WinRAR",
+                desc: "Powerful archive manager supporting RAR, ZIP, and other archive formats.",
+                tags: ["Utilities"]
+            },
+            {
+                id: "36",
+                icon: "📸",
+                title: "ShareX",
+                url: "https://getsharex.com/",
+                category: "Utilities & Repair",
+                winget: "ShareX.ShareX",
+                desc: "Free and open source screen capture, file sharing and productivity tool.",
+                tags: ["Utilities"]
+            },
+            {
+                id: "37",
+                icon: "🎬",
+                title: "HandBrake",
+                url: "https://handbrake.fr/",
+                category: "Media & Creative",
+                winget: "HandBrake.HandBrake",
+                desc: "Open source video transcoder for converting video from nearly any format.",
+                tags: ["Media"]
+            },
+            {
+                id: "38",
+                icon: "🎙️",
+                title: "Audacity",
+                url: "https://www.audacityteam.org/",
+                category: "Media & Creative",
+                winget: "Audacity.Audacity",
+                desc: "Free, open-source, cross-platform audio software for multi-track recording and editing.",
+                tags: ["Media"]
+            },
+            {
+                id: "39",
+                icon: "🔐",
+                title: "Bitwarden",
+                url: "https://bitwarden.com/",
+                category: "Utilities & Repair",
+                winget: "Bitwarden.Bitwarden",
+                desc: "Open source password manager for secure credential storage and syncing.",
+                tags: ["Must Have"]
+            },
+            {
+                id: "40",
+                icon: "🧹",
+                title: "BleachBit",
+                url: "https://www.bleachbit.org/",
+                category: "Utilities & Repair",
+                winget: "BleachBit.BleachBit",
+                desc: "Clean disk space, free up memory, and guard privacy by removing junk files.",
+                tags: ["Repair"]
+            },
+            {
+                id: "41",
+                icon: "🎮",
+                title: "Steam",
+                url: "https://store.steampowered.com/",
+                category: "Gaming",
+                winget: "Valve.Steam",
+                desc: "Ultimate digital gaming platform for installing and updating PC games.",
+                tags: ["Gaming"]
+            },
+            {
+                id: "42",
+                icon: "🧠",
+                title: "MemTest86",
+                url: "https://www.memtest86.com/",
+                category: "Utilities & Repair",
+                winget: "",
+                desc: "Advanced stand-alone memory diagnostic tool for testing RAM health and stability.",
+                tags: ["Repair", "Benchmarking"]
+            },
+            {
+                id: "43",
+                icon: "🏔️",
+                title: "UNIGINE Superposition",
+                url: "https://benchmark.unigine.com/superposition",
+                category: "Utilities & Repair",
+                winget: "",
+                desc: "Extreme GPU stress testing and hardware stability benchmark.",
+                tags: ["Benchmarking", "Repair"]
+            },
+            {
+                id: "44",
+                icon: "📦",
+                title: "Snappy Driver Installer Origin",
+                url: "https://www.snappy-driver-installer.org/",
+                category: "System & Drivers",
+                winget: "",
+                desc: "Portable offline driver installer for Windows PCs when internet is unavailable.",
+                tags: ["Must Have", "Drivers", "Repair"]
+            },
+            {
+                id: "4",
+                icon: "🛠️",
+                title: "Chris Titus Tech Windows Utility",
+                url: "https://christitus.com/windows-tool/",
+                category: "System & Drivers",
+                winget: "",
+                desc: "Essential Windows debloating, tweak engine, and automated install script utility.",
+                tags: ["Must Have", "Repair"]
+            },
+            {
+                id: "5",
+                icon: "🌐",
+                title: "Google Chrome",
+                url: "https://www.google.com/chrome/",
+                category: "Browsers & Communication",
+                winget: "Google.Chrome",
+                desc: "Fast, secure web browser developed by Google.",
+                tags: ["Must Have"]
+            },
+            {
+                id: "6",
+                icon: "🦊",
+                title: "Mozilla Firefox",
+                url: "https://www.mozilla.org/firefox/",
+                category: "Browsers & Communication",
+                winget: "Mozilla.Firefox",
+                desc: "Privacy-first open source web browser.",
+                tags: ["Must Have"]
+            },
+            {
+                id: "7",
+                icon: "💬",
+                title: "Discord",
+                url: "https://discord.com/",
+                category: "Browsers & Communication",
+                winget: "Discord.Discord",
+                desc: "Voice, video, and text communication platform.",
+                tags: ["Media"]
+            },
+            {
+                id: "8",
+                icon: "📦",
+                title: "7-Zip",
+                url: "https://www.7-zip.org/",
+                category: "Utilities & Repair",
+                winget: "7zip.7zip",
+                desc: "Open source file archiver with high compression ratio.",
+                tags: ["Must Have", "Repair"]
+            },
+            {
+                id: "9",
+                icon: "📊",
+                title: "HWiNFO",
+                url: "https://www.hwinfo.com/",
+                category: "Utilities & Repair",
+                winget: "REALiX.HWiNFO",
+                desc: "Comprehensive hardware monitoring, reporting, and diagnostic software.",
+                tags: ["Must Have", "Benchmarking", "Repair"]
+            },
+            {
+                id: "10",
+                icon: "🔥",
+                title: "FurMark",
+                url: "https://geeks3d.com/furmark/",
+                category: "Utilities & Repair",
+                winget: "Geeks3D.FurMark",
+                desc: "GPU stress test and graphics card benchmark tool for refurb verification.",
+                tags: ["Benchmarking", "Repair"]
+            },
+            {
+                id: "11",
+                icon: "💻",
+                title: "CPU-Z",
+                url: "https://www.cpuid.com/softwares/cpu-z.html",
+                category: "Utilities & Repair",
+                winget: "CPUID.CPU-Z",
+                desc: "System profiling software gathering CPU, motherboard, and RAM details.",
+                tags: ["Benchmarking", "Repair"]
+            },
+            {
+                id: "12",
+                icon: "📝",
+                title: "VS Code",
+                url: "https://code.visualstudio.com/",
+                category: "Development",
+                winget: "Microsoft.VisualStudioCode",
+                desc: "Lightweight code editor with rich extension support.",
+                tags: ["Dev"]
+            },
+            {
+                id: "13",
+                icon: "☕",
+                title: "Java Runtime (JRE)",
+                url: "https://www.java.com/",
+                category: "Runtimes & Frameworks",
+                winget: "Oracle.JavaRuntimeEnvironment",
+                desc: "Core Java runtime execution environment.",
+                tags: ["Must Have"]
+            },
+            {
+                id: "14",
+                icon: "🎨",
+                title: "VLC Media Player",
+                url: "https://www.videolan.org/vlc/",
+                category: "Media & Creative",
+                winget: "VideoLAN.VLC",
+                desc: "Universal open-source multimedia player supporting almost all codecs.",
+                tags: ["Must Have", "Media"]
+            },
+            {
+                id: "15",
+                icon: "💿",
+                title: "CrystalDiskInfo",
+                url: "https://crystalmark.info/en/software/crystaldiskinfo/",
+                category: "Utilities & Repair",
+                winget: "CrystalDewWorld.CrystalDiskInfo",
+                desc: "HDD/SSD health monitoring tool. Essential for inspecting refurbished storage drives (SMART status).",
+                tags: ["Must Have", "Repair", "Benchmarking"]
+            },
+            {
+                id: "16",
+                icon: "💾",
+                title: "Rufus",
+                url: "https://rufus.ie/",
+                category: "Utilities & Repair",
+                winget: "Rufus.Rufus",
+                desc: "Format and create bootable USB flash drives for Windows and Linux OS deployment.",
+                tags: ["Must Have", "Repair"]
+            },
+            {
+                id: "17",
+                icon: "🔍",
+                title: "Everything Search",
+                url: "https://www.voidtools.com/",
+                category: "Utilities & Repair",
+                winget: "Voidtools.Everything",
+                desc: "Locate files and folders across NTFS drives instantly by name.",
+                tags: ["Must Have", "Repair"]
+            },
+            {
+                id: "18",
+                icon: "📊",
+                title: "TreeSize Free",
+                url: "https://www.jam-software.com/treesize_free",
+                category: "Utilities & Repair",
+                winget: "JAMSoftware.TreeSizeFree",
+                desc: "Fast disk space manager and analyzer showing detailed drive space breakdown.",
+                tags: ["Repair"]
+            },
+            {
+                id: "19",
+                icon: "🛡️",
+                title: "Malwarebytes",
+                url: "https://www.malwarebytes.com/",
+                category: "Utilities & Repair",
+                winget: "Malwarebytes.Malwarebytes",
+                desc: "On-demand anti-malware and anti-spyware scanner for cleaning infected computers.",
+                tags: ["Must Have", "Repair"]
+            },
+            {
+                id: "20",
+                icon: "🖥️",
+                title: "AnyDesk",
+                url: "https://anydesk.com/",
+                category: "Utilities & Repair",
+                winget: "AnyDeskSoftwareGmbH.AnyDesk",
+                desc: "Fast remote desktop software for client assistance and tech support.",
+                tags: ["Repair"]
+            },
+            {
+                id: "21",
+                icon: "📝",
+                title: "Notepad++",
+                url: "https://notepad-plus-plus.org/",
+                category: "Development",
+                winget: "Notepad++.Notepad++",
+                desc: "Free source code editor and Notepad replacement with tabbed editing.",
+                tags: ["Must Have", "Dev"]
+            },
+            {
+                id: "22",
+                icon: "📄",
+                title: "LibreOffice",
+                url: "https://www.libreoffice.org/",
+                category: "Utilities & Repair",
+                winget: "TheDocumentFoundation.LibreOffice",
+                desc: "Free and open-source office suite alternative to Microsoft Office.",
+                tags: ["Must Have"]
+            },
+            {
+                id: "23",
+                icon: "🦁",
+                title: "Brave Browser",
+                url: "https://brave.com/",
+                category: "Browsers & Communication",
+                winget: "Brave.BraveBrowser",
+                desc: "Privacy-focused web browser blocking trackers and ads automatically.",
+                tags: ["Must Have"]
+            },
+            {
+                id: "24",
+                icon: "📽️",
+                title: "OBS Studio",
+                url: "https://obsproject.com/",
+                category: "Media & Creative",
+                winget: "OBSProject.OBSStudio",
+                desc: "Open-source software for video recording and live streaming.",
+                tags: ["Media"]
+            },
+            {
+                id: "25",
+                icon: "🎨",
+                title: "GIMP",
+                url: "https://www.gimp.org/",
+                category: "Media & Creative",
+                winget: "GIMP.GIMP",
+                desc: "Cross-platform image editor for photo retouching and design.",
+                tags: ["Media"]
+            },
+            {
+                id: "26",
+                icon: "🎧",
+                title: "Spotify",
+                url: "https://www.spotify.com/",
+                category: "Media & Creative",
+                winget: "Spotify.Spotify",
+                desc: "Digital music, podcast, and media streaming client.",
+                tags: ["Media"]
+            },
+            {
+                id: "27",
+                icon: "📟",
+                title: "GPU-Z",
+                url: "https://www.techpowerup.com/gpuz/",
+                category: "Utilities & Repair",
+                winget: "TechPowerUp.GPU-Z",
+                desc: "Lightweight diagnostic utility providing deep specs on graphics hardware.",
+                tags: ["Benchmarking", "Repair"]
+            },
+            {
+                id: "28",
+                icon: "⚙️",
+                title: "Visual C++ Runtimes (x64)",
+                url: "https://github.com/abbodi1406/vcredist",
+                category: "Runtimes & Frameworks",
+                winget: "Microsoft.VCRedist.2015+.x64",
+                desc: "Essential Visual C++ runtime libraries required by Windows software and games.",
+                tags: ["Must Have", "Drivers"]
+            },
+            {
+                id: "29",
+                icon: "🌿",
+                title: "Git for Windows",
+                url: "https://git-scm.com/",
+                category: "Development",
+                winget: "Git.Git",
+                desc: "Distributed version control system for tracking development projects.",
+                tags: ["Dev"]
+            },
+            {
+                id: "45",
+                icon: "🔴",
+                title: "Opera GX",
+                url: "https://www.opera.com/gx",
+                category: "Browsers & Communication",
+                winget: "Opera.OperaGX",
+                desc: "Gaming-focused web browser featuring built-in CPU, RAM, and network limiters.",
+                tags: ["Browsers", "Gaming"]
+            },
+            {
+                id: "46",
+                icon: "⚡",
+                title: "Epic Games Launcher",
+                url: "https://store.epicgames.com/",
+                category: "Gaming",
+                winget: "EpicGames.EpicGamesLauncher",
+                desc: "Digital game storefront and launcher client by Epic Games.",
+                tags: ["Gaming"]
+            },
+            {
+                id: "47",
+                icon: "🌀",
+                title: "Ubisoft Connect",
+                url: "https://ubisoftconnect.com/",
+                category: "Gaming",
+                winget: "Ubisoft.Connect",
+                desc: "Ecosystem of player services and game client for Ubisoft PC games.",
+                tags: ["Gaming"]
+            },
+            {
+                id: "48",
+                icon: "🐉",
+                title: "Hydra Launcher",
+                url: "https://hydralauncher.gg",
+                category: "Gaming",
+                winget: "",
+                desc: "Open-source game launcher with an embedded torrent client.",
+                tags: ["Gaming"]
+            },
+            {
+                id: "49",
+                icon: "📁",
+                title: "Google Drive for Desktop",
+                url: "https://www.google.com/drive/download/",
+                category: "Utilities & Repair",
+                winget: "Google.Drive",
+                desc: "Access cloud files directly from Windows File Explorer and sync local folders automatically.",
+                tags: ["Must Have", "Utilities"]
+            }
+        ];
+const SCR_GPU_PACKAGES = { nvidia: 'Nvidia.GeForceExperience', amd: 'AMD.AMDSoftware', intel: 'Intel.DriverAndSupportAssistant' };
+const SCR_EMOJI_PRESETS = {
+        system: ["⚡","🚀","🔌","💻","🖥️","⚙️","💿","💾","☕","🤖","💡","🔋","🖱️","⌨️","🖨️","📡"],
+        tools:  ["🛠️","🧰","🧹","🛡️","🔐","🔍","🧠","📊","📄","📝","🔥","🏔️","📦","🌿","📁","🧭","🔧","🧪","🗜️","📟","🩺","🧯"],
+        media:  ["🌐","🦊","💬","🎬","📺","📸","🎙️","🎨","🎵","🎧","📽️","🦁","📻","🖼️"],
+        gaming: ["🎮","🕹️","🟢","🔴","🔵","🐉","🎯","🏆","👾","🎲"]
+    };
+const SCR_TWEAKS = [
+  { id: "restorePoint", label: "Create restore point", desc: "System checkpoint before any changes", def: false },
+  { id: "upgradeAll", label: "Upgrade existing apps", desc: "Runs winget upgrade --all first", def: true },
+  { id: "powerPlan", label: "High Performance power plan", desc: "Restores plan if hidden on laptop", def: true },
+  { id: "ukRegion", label: "UK region, language & time", desc: "en-GB, United Kingdom, GMT", def: false },
+  { id: "explorer", label: "Show extensions & hidden files", desc: "File Explorer quality-of-life", def: false },
+  { id: "darkMode", label: "Windows dark mode", desc: "Apps and system theme set to dark", def: false },
+  { id: "gpuAuto", label: "Auto-detect GPU drivers", desc: "Installs NVIDIA / AMD / Intel app", def: false },
+  { id: "skipInstalled", label: "Skip already-installed apps", desc: "Checks winget list before installing", def: true },
+  { id: "hwReport", label: "Hardware & battery report", desc: "Saves specs & health to Desktop", def: false },
+  { id: "devMode", label: "Enable Developer Mode", desc: "Sideloading and dev features", def: false },
+  { id: "ctt", label: "Chris Titus WinUtil", desc: "Launch CTT debloat tool at the end", def: false },
+  { id: "logFile", label: "Save log to Desktop", desc: "Full transcript for the job sheet", def: true },
+  { id: "restart", label: "Prompt restart at end", desc: "Asks to reboot after summary", def: true }
+];
+const scrHasTag = (t, name) => (t.tags || []).some(x => String(x).toLowerCase() === name.toLowerCase());
+const SCR_BUILTIN_PROFILES = [
+  { id: "essentials", label: "Essentials", icon: "⭐", match: t => scrHasTag(t, "Must Have") && t.category !== "System & Drivers" && !scrHasTag(t, "Dev") && !scrHasTag(t, "Benchmarking"), tweaks: { gpuAuto: true } },
+  { id: "gaming", label: "Gaming PC", icon: "🎮", match: t => (scrHasTag(t, "Must Have") && t.category !== "System & Drivers" && !scrHasTag(t, "Dev")) || t.category === "Gaming" || scrHasTag(t, "Gaming") || /discord/i.test(t.title), tweaks: { gpuAuto: true, powerPlan: true } },
+  { id: "office", label: "Office / Family", icon: "💼", match: t => scrHasTag(t, "Must Have") && t.category !== "System & Drivers" && !scrHasTag(t, "Dev") && !scrHasTag(t, "Benchmarking") && !scrHasTag(t, "Repair"), tweaks: { gpuAuto: true } },
+  { id: "diagnostics", label: "Diagnostics", icon: "🩺", match: t => scrHasTag(t, "Benchmarking") || (scrHasTag(t, "Repair") && t.category === "Utilities & Repair"), tweaks: { hwReport: true } }
+];
+const scrLoad = (key, fallback) => {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+const scrSave = (key, val) => {
+  try { window.localStorage.setItem(key, JSON.stringify(val)); } catch {}
+};
+const scrSafeUrl = u => {
+  const s = String(u || "").trim();
+  if (!s) return "";
+  const full = /^https?:\/\//i.test(s) ? s : "https://" + s;
+  try {
+    const parsed = new URL(full);
+    return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : "";
+  } catch {
+    return "";
+  }
+};
+const scrDownload = (filename, content, mime = "text/plain;charset=utf-8") => {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+const scrBuildPowerShell = (pkgs, tweaks, nameMap = {}, manualApps = []) => {
+  const psq = s => "'" + String(s).replace(/'/g, "''") + "'";
+  const on = id => {
+    const v = tweaks[id];
+    return v === undefined ? !!SCR_TWEAKS.find(t => t.id === id)?.def : !!v;
+  };
+  const date = new Date().toLocaleString("en-GB");
+  const L = [];
+  const add = (...lines) => L.push(...lines);
+  add(
+    "<#",
+    "  Second Life UK - Refurbished System Provisioning Script",
+    "  Generated by Second Life UK Tracker on " + date,
+    "  Target OS : Windows 10 / 11 (64-bit)  |  PowerShell 5.1 / 7.x",
+    "  Packages  : " + pkgs.length,
+    "#>",
+    "",
+    "Set-ExecutionPolicy Bypass -Scope Process -Force",
+    "$ErrorActionPreference = 'Continue'",
+    "$ProgressPreference = 'Continue'",
+    "$DesktopPath = [Environment]::GetFolderPath('Desktop')",
+    "",
+    "function Write-Step([string]$Message) { Write-Host ''; Write-Host ('==> ' + $Message) -ForegroundColor Green }",
+    "function Write-Info([string]$Message) { Write-Host ('    ' + $Message) -ForegroundColor Gray }",
+    "function Write-Warn([string]$Message) { Write-Host ('[!] ' + $Message) -ForegroundColor Yellow }",
+    "function Wait-AnyKey([string]$Prompt = 'Press any key to exit...') {",
+    "    Write-Host ''",
+    "    Write-Host $Prompt -ForegroundColor White",
+    "    try { $null = [System.Console]::ReadKey($true) } catch { Read-Host 'Press Enter to exit' | Out-Null }",
+    "}",
+    "",
+    "# --- Administrator check (self-elevates when run as a .ps1 file) ---",
+    "$IsAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",
+    "if (-not $IsAdmin) {",
+    "    if ($PSCommandPath) {",
+    "        Write-Host 'Relaunching as Administrator...' -ForegroundColor Yellow",
+    "        Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File \"{0}\"' -f $PSCommandPath)",
+    "        exit",
+    "    }",
+    "    Write-Warn 'Not running as Administrator - some system steps may fail. Re-open PowerShell with \"Run as administrator\".'",
+    "}",
+    ""
+  );
+  if (on("logFile")) add(
+    "$LogPath = Join-Path $DesktopPath ('SecondLifeUK-Provisioning-{0}.log' -f (Get-Date -Format 'yyyyMMdd-HHmm'))",
+    "Start-Transcript -Path $LogPath -Append | Out-Null",
+    ""
+  );
+  add(
+    "Write-Host ''",
+    "Write-Host '============================================================' -ForegroundColor DarkGreen",
+    "Write-Host '  SECOND LIFE UK  |  PC Refurb Provisioning' -ForegroundColor Green",
+    "Write-Host ('  Machine : ' + $env:COMPUTERNAME + '  |  ' + (Get-Date -Format 'dd/MM/yyyy HH:mm')) -ForegroundColor DarkGray",
+    "Write-Host '============================================================' -ForegroundColor DarkGreen"
+  );
+  if (on("restorePoint")) add("",
+    "Write-Step 'Creating system restore point'",
+    "try {",
+    "    Enable-ComputerRestore -Drive ($env:SystemDrive + '\\') -ErrorAction Stop",
+    "    New-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SystemRestore' -Name 'SystemRestorePointCreationFrequency' -Value 0 -PropertyType DWord -Force | Out-Null",
+    "    Checkpoint-Computer -Description 'SecondLifeUK_Provisioning' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop",
+    "    Write-Info 'Restore point created.'",
+    "} catch { Write-Warn ('Restore point skipped: ' + $_.Exception.Message) }"
+  );
+  if (on("powerPlan")) add("",
+    "Write-Step 'Setting High Performance power plan'",
+    "$HighPerf = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'",
+    "powercfg /setactive $HighPerf 2>$null",
+    "if ($LASTEXITCODE -ne 0) {",
+    "    powercfg /duplicatescheme $HighPerf $HighPerf 2>$null | Out-Null",
+    "    powercfg /setactive $HighPerf 2>$null",
+    "}",
+    "if ($LASTEXITCODE -eq 0) { Write-Info 'High Performance plan active.' } else { Write-Warn 'High Performance plan unavailable on this device (common on Modern Standby laptops).' }"
+  );
+  if (on("ukRegion")) add("",
+    "Write-Step 'Applying UK region, language and time zone'",
+    "try {",
+    "    Set-TimeZone -Id 'GMT Standard Time'",
+    "    Set-Culture -CultureInfo 'en-GB'",
+    "    Set-WinHomeLocation -GeoId 242",
+    "    Set-WinSystemLocale -SystemLocale 'en-GB'",
+    "    Set-WinUserLanguageList -LanguageList 'en-GB' -Force",
+    "    Write-Info 'Region set to United Kingdom (fully applies after restart).'",
+    "} catch { Write-Warn ('Region settings skipped: ' + $_.Exception.Message) }"
+  );
+  if (on("explorer")) add("",
+    "Write-Step 'Showing file extensions and hidden files'",
+    "$Adv = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced'",
+    "Set-ItemProperty -Path $Adv -Name 'HideFileExt' -Value 0",
+    "Set-ItemProperty -Path $Adv -Name 'Hidden' -Value 1"
+  );
+  if (on("darkMode")) add("",
+    "Write-Step 'Enabling dark mode'",
+    "$Theme = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize'",
+    "Set-ItemProperty -Path $Theme -Name 'AppsUseLightTheme' -Value 0 -Type DWord",
+    "Set-ItemProperty -Path $Theme -Name 'SystemUsesLightTheme' -Value 0 -Type DWord"
+  );
+  if (on("devMode")) add("",
+    "Write-Step 'Enabling Developer Mode'",
+    "$Unlock = 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock'",
+    "if (-not (Test-Path $Unlock)) { New-Item -Path $Unlock -Force | Out-Null }",
+    "New-ItemProperty -Path $Unlock -Name 'AllowDevelopmentWithoutDevLicense' -Value 1 -PropertyType DWord -Force | Out-Null"
+  );
+  if (on("hwReport")) add("",
+    "Write-Step 'Generating hardware report'",
+    "$ReportDir = Join-Path $DesktopPath 'SecondLifeUK-Report'",
+    "New-Item -ItemType Directory -Force -Path $ReportDir | Out-Null",
+    "$CS   = Get-CimInstance Win32_ComputerSystem",
+    "$OS   = Get-CimInstance Win32_OperatingSystem",
+    "$CPU  = Get-CimInstance Win32_Processor | Select-Object -First 1",
+    "$BIOS = Get-CimInstance Win32_BIOS",
+    "$GPUs = (Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }) -join '; '",
+    "$Disks = Get-PhysicalDisk | ForEach-Object { '  {0} | {1} | {2} GB | Health: {3}' -f $_.FriendlyName, $_.MediaType, [math]::Round($_.Size / 1GB), $_.HealthStatus }",
+    "$Report = @(",
+    "    'Second Life UK - Hardware Summary'",
+    "    ('Generated : ' + (Get-Date -Format 'dd/MM/yyyy HH:mm'))",
+    "    ''",
+    "    ('Make/Model: {0} {1}' -f $CS.Manufacturer, $CS.Model)",
+    "    ('Serial    : ' + $BIOS.SerialNumber)",
+    "    ('CPU       : ' + $CPU.Name.Trim())",
+    "    ('RAM       : {0} GB' -f [math]::Round($CS.TotalPhysicalMemory / 1GB, 1))",
+    "    ('GPU       : ' + $GPUs)",
+    "    ('OS        : {0} (build {1})' -f $OS.Caption, $OS.BuildNumber)",
+    "    ''",
+    "    'Storage:'",
+    ") + $Disks",
+    "$Report | Out-File -FilePath (Join-Path $ReportDir 'hardware-summary.txt') -Encoding utf8",
+    "if (Get-CimInstance Win32_Battery) {",
+    "    powercfg /batteryreport /output (Join-Path $ReportDir 'battery-report.html') | Out-Null",
+    "    Write-Info 'Battery report saved.'",
+    "}",
+    "Write-Info ('Report saved to ' + $ReportDir)"
+  );
+  const needsWinget = on("upgradeAll") || pkgs.length || on("gpuAuto");
+  if (needsWinget) add("",
+    "# --- winget availability ---",
+    "$HasWinget = [bool](Get-Command winget -ErrorAction SilentlyContinue)",
+    "if (-not $HasWinget) {",
+    "    Write-Warn 'winget not found. Install or update \"App Installer\" from the Microsoft Store, then run this script again.'",
+    "    Start-Process 'ms-windows-store://pdp/?ProductId=9NBLGGH4NNS1'",
+    "}"
+  );
+  if (on("upgradeAll")) add("",
+    "if ($HasWinget) {",
+    "    Write-Step 'Upgrading existing apps'",
+    "    winget upgrade --all --include-unknown --disable-interactivity --accept-package-agreements --accept-source-agreements",
+    "}"
+  );
+  if (pkgs.length || on("gpuAuto")) {
+    add("", "# --- Packages queued to download & install ---");
+    if (pkgs.length) {
+      add("$Packages = @(");
+      pkgs.forEach((id, i) => {
+        const label = nameMap[id] || id;
+        add("    [pscustomobject]@{ Id = " + psq(id) + "; Name = " + psq(label) + " }" + (i < pkgs.length - 1 ? "," : ""));
+      });
+      add(")");
+    } else {
+      add("$Packages = @()");
+    }
+    if (on("gpuAuto")) add("",
+      "$GpuNames = (Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }) -join ' '",
+      "Write-Step ('Detected GPU(s): ' + $GpuNames)",
+      "if ($GpuNames -match 'NVIDIA' -and -not ($Packages.Id -contains " + psq(SCR_GPU_PACKAGES.nvidia) + ")) { $Packages += [pscustomobject]@{ Id = " + psq(SCR_GPU_PACKAGES.nvidia) + "; Name = 'NVIDIA Drivers' } }",
+      "if ($GpuNames -match 'AMD|Radeon' -and -not ($Packages.Id -contains " + psq(SCR_GPU_PACKAGES.amd) + ")) { $Packages += [pscustomobject]@{ Id = " + psq(SCR_GPU_PACKAGES.amd) + "; Name = 'AMD Radeon Drivers' } }",
+      "if ($GpuNames -match 'Intel' -and -not ($Packages.Id -contains " + psq(SCR_GPU_PACKAGES.intel) + ")) { $Packages += [pscustomobject]@{ Id = " + psq(SCR_GPU_PACKAGES.intel) + "; Name = 'Intel Driver & Support Assistant' } }"
+    );
+    add("",
+      "$SucceededCount = 0",
+      "$SkippedCount   = 0",
+      "$FailedCount    = 0",
+      "$Results        = @()",
+      "",
+      "if ($HasWinget -and $Packages.Count -gt 0) {",
+      "    Write-Step ('Packages queued for download (' + $Packages.Count + ')')",
+      "    for ($idx = 0; $idx -lt $Packages.Count; $idx++) {",
+      "        Write-Host ('    {0,2}. {1}  ({2})' -f ($idx + 1), $Packages[$idx].Name, $Packages[$idx].Id) -ForegroundColor Cyan",
+      "    }",
+      "    Write-Host ''",
+      "    $i = 0",
+      "    foreach ($Pkg in $Packages) {",
+      "        $i++",
+      "        $Id = $Pkg.Id",
+      "        $AppName = $Pkg.Name",
+      "        $OverallPct = [int]((($i - 1) / $Packages.Count) * 100)",
+      "        Write-Progress -Id 0 -Activity 'Second Life UK Provisioning' -Status ('Overall progress: {0} of {1} apps' -f $i, $Packages.Count) -PercentComplete $OverallPct",
+      "        Write-Progress -Id 1 -ParentId 0 -Activity ('[{0}/{1}] {2}' -f $i, $Packages.Count, $AppName) -Status 'Preparing...' -PercentComplete 10",
+      "        Write-Host ('------------------------------------------------------------') -ForegroundColor DarkGray",
+      "        Write-Host ('[{0}/{1}] {2} ({3})' -f $i, $Packages.Count, $AppName, $Id) -ForegroundColor Cyan"
+    );
+    if (on("skipInstalled")) add(
+      "        Write-Progress -Id 1 -ParentId 0 -Activity ('[{0}/{1}] {2}' -f $i, $Packages.Count, $AppName) -Status 'Checking if already installed...' -PercentComplete 20",
+      "        winget list --id $Id -e --accept-source-agreements | Out-Null",
+      "        if ($LASTEXITCODE -eq 0) {",
+      "            Write-Progress -Id 1 -ParentId 0 -Activity ('[{0}/{1}] {2}' -f $i, $Packages.Count, $AppName) -Status 'Already installed' -PercentComplete 100",
+      "            Write-Host ('    [SKIP] ' + $AppName + ' is already installed.') -ForegroundColor DarkCyan",
+      "            $SkippedCount++",
+      "            $Results += [pscustomobject]@{ Application = $AppName; PackageId = $Id; Status = 'Already installed' }",
+      "            continue",
+      "        }"
+    );
+    add(
+      "        Write-Progress -Id 1 -ParentId 0 -Activity ('[{0}/{1}] {2}' -f $i, $Packages.Count, $AppName) -Status 'Downloading & installing...' -PercentComplete 45",
+      "        winget install --id $Id -e --disable-interactivity --accept-package-agreements --accept-source-agreements",
+      "        $Code = $LASTEXITCODE",
+      "        if ($Code -eq 0) {",
+      "            $Status = 'Succeeded'",
+      "            $SucceededCount++",
+      "            Write-Host ('    [OK]   ' + $AppName + ' installed successfully.') -ForegroundColor Green",
+      "        } elseif ($Code -eq -1978335189) {",
+      "            $Status = 'Already up to date'",
+      "            $SkippedCount++",
+      "            Write-Host ('    [OK]   ' + $AppName + ' is already up to date.') -ForegroundColor DarkCyan",
+      "        } elseif ($Code -eq -1978335212) {",
+      "            $Status = 'Failed (Not found in winget)'",
+      "            $FailedCount++",
+      "            Write-Host ('    [FAIL] ' + $AppName + ' was not found in winget.') -ForegroundColor Red",
+      "        } else {",
+      "            $Status = 'Failed (exit ' + $Code + ')'",
+      "            $FailedCount++",
+      "            Write-Host ('    [FAIL] ' + $AppName + ' failed (exit code ' + $Code + ').') -ForegroundColor Red",
+      "        }",
+      "        Write-Progress -Id 1 -ParentId 0 -Activity ('[{0}/{1}] {2}' -f $i, $Packages.Count, $AppName) -Status $Status -PercentComplete 100",
+      "        $Results += [pscustomobject]@{ Application = $AppName; PackageId = $Id; Status = $Status }",
+      "    }",
+      "    Write-Progress -Id 1 -ParentId 0 -Activity 'Package install' -Completed",
+      "    Write-Progress -Id 0 -Activity 'Second Life UK Provisioning' -Status 'Finished' -PercentComplete 100 -Completed",
+      "}"
+    );
+  }
+  if (manualApps.length) {
+    add("", "Write-Step ('Opening " + manualApps.length + " manual download page(s) in your browser')");
+    manualApps.forEach((m, idx) => {
+      add("Write-Host ('    {0,2}. {1}  ->  {2}' -f " + (idx + 1) + ", " + psq(m.title) + ", " + psq(m.url) + ") -ForegroundColor Yellow");
+      add("Start-Process " + psq(m.url));
+    });
+  }
+  if (on("ctt")) add("",
+    "Write-Step 'Launching Chris Titus Tech WinUtil (close it to continue)'",
+    "try { Invoke-RestMethod 'https://christitus.com/win' | Invoke-Expression } catch { Write-Warn ('WinUtil failed to launch: ' + $_.Exception.Message) }"
+  );
+  add("",
+    "Write-Host ''",
+    "Write-Host '============================================================' -ForegroundColor DarkGreen",
+    "Write-Host '  PROVISIONING SUMMARY' -ForegroundColor Green",
+    "Write-Host '============================================================' -ForegroundColor DarkGreen"
+  );
+  if (pkgs.length || on("gpuAuto")) add(
+    "if ($Results.Count -gt 0) {",
+    "    $Results | Format-Table -AutoSize | Out-String | Write-Host",
+    "    Write-Host ('  Succeeded : ' + $SucceededCount + ' application(s)') -ForegroundColor Green",
+    "    if ($SkippedCount -gt 0) { Write-Host ('  Skipped   : ' + $SkippedCount + ' application(s) (already installed)') -ForegroundColor Cyan }",
+    "    Write-Host ('  Failed    : ' + $FailedCount + ' application(s)') -ForegroundColor $(if ($FailedCount -gt 0) { 'Red' } else { 'Gray' })",
+    "    if ($FailedCount -gt 0) {",
+    "        $FailedList = ($Results | Where-Object { $_.Status -like 'Failed*' } | ForEach-Object { $_.Application }) -join ', '",
+    "        Write-Warn ('Needs attention: ' + $FailedList)",
+    "    }",
+    "}"
+  );
+  if (manualApps.length) add(
+    "Write-Host ('  Manual    : " + manualApps.length + " download page(s) opened in browser') -ForegroundColor Yellow"
+  );
+  if (on("logFile")) add("Write-Info ('Log saved to ' + $LogPath)", "Stop-Transcript | Out-Null");
+  if (on("restart")) add(
+    "Write-Host ''",
+    "$Answer = Read-Host 'Restart now to finish setup? (Y/N)'",
+    "if ($Answer -match '^[Yy]') { Restart-Computer -Force }",
+    "else { Wait-AnyKey 'Press any key to exit...' }"
+  );
+  else add("Wait-AnyKey 'Press any key to exit...'");
+  return L.join("\r\n") + "\r\n";
+};
+const scrBuildWingetJson = pkgs => JSON.stringify({
+  $schema: "https://aka.ms/winget-packages.schema.2.0.json",
+  CreationDate: new Date().toISOString(),
+  Sources: [{
+    Packages: pkgs.map(id => ({ PackageIdentifier: id })),
+    SourceDetails: {
+      Argument: "https://cdn.winget.microsoft.com/cache",
+      Identifier: "Microsoft.Winget.Source_8wekyb3d8bbwe",
+      Name: "winget",
+      Type: "Microsoft.PreIndexed.Package"
+    }
+  }],
+  WinGetVersion: "1.6.0"
+}, null, 2);
+
+const ScriptsView = ({ searchQuery, notify, addToolTick, apiKey, onOpenSettings, cloudHub, onSaveCloudHub }) => {
+  const [subView, setSubView] = useState("builder");
+  const [aiMsgs, setAiMsgs] = useState(() => scrLoad(SCR_LS.ai, []));
+  const [aiInput, setAiInput] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiAutoSave, setAiAutoSave] = useState(true);
+  const [editAppsMode, setEditAppsMode] = useState(false);
+  const aiScrollRef = useRef(null);
+  const lastCloudStampRef = useRef(cloudHub?.updatedAt || 0);
+  const skipCloudPushRef = useRef(true);
+  const [tools, setTools] = useState(() => {
+    if (Array.isArray(cloudHub?.tools) && cloudHub.tools.length) return cloudHub.tools;
+    const saved = scrLoad(SCR_LS.tools, null);
+    return Array.isArray(saved) && saved.length ? saved : SCR_DEFAULT_TOOLS.map(t => ({ ...t }));
+  });
+  const [categories, setCategories] = useState(() => {
+    if (Array.isArray(cloudHub?.categories) && cloudHub.categories.length) return cloudHub.categories;
+    const saved = scrLoad(SCR_LS.cats, null);
+    return Array.isArray(saved) && saved.length ? saved : [...SCR_DEFAULT_CATEGORIES];
+  });
+  const [pins, setPins] = useState(() => new Set(scrLoad(SCR_LS.pins, [])));
+  const [collapsed, setCollapsed] = useState(() => new Set(scrLoad(SCR_LS.collapsed, [])));
+  const [genState, setGenState] = useState(() => {
+    const src = cloudHub?.genState && typeof cloudHub.genState === "object" ? cloudHub.genState : scrLoad(SCR_LS.gen, null);
+    if (src && typeof src === "object") return {
+      selected: Array.isArray(src.selected) ? src.selected : [],
+      custom: Array.isArray(src.custom) ? src.custom : [],
+      tweaks: src.tweaks && typeof src.tweaks === "object" ? src.tweaks : {}
+    };
+    return {
+      selected: SCR_DEFAULT_TOOLS.filter(t => t.winget && scrHasTag(t, "Must Have") && t.category !== "System & Drivers" && !scrHasTag(t, "Dev") && !scrHasTag(t, "Benchmarking")).map(t => t.winget),
+      custom: [],
+      tweaks: {}
+    };
+  });
+  const [activePreset, setActivePreset] = useState("");
+  const [savedProfiles, setSavedProfiles] = useState(() => (
+    Array.isArray(cloudHub?.savedProfiles) ? cloudHub.savedProfiles : scrLoad(SCR_LS.profiles, [])
+  ));
+  const [outTab, setOutTab] = useState("ps1");
+  const [showCode, setShowCode] = useState(false);
+  const [localSearch, setLocalSearch] = useState("");
+  const [catFilter, setCatFilter] = useState("ALL");
+  const [tagFilter, setTagFilter] = useState("ALL");
+  const [wingetOnly, setWingetOnly] = useState(false);
+  const [selectedOnly, setSelectedOnly] = useState(false);
+  const [sortMode, setSortMode] = useState("cat");
+  const [pkgSearch, setPkgSearch] = useState("");
+  const [customInput, setCustomInput] = useState("");
+  const [toolModal, setToolModal] = useState(null);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [catModalOpen, setCatModalOpen] = useState(false);
+  const [newCatName, setNewCatName] = useState("");
+  const [editingCat, setEditingCat] = useState(null);
+  const [profilePrompt, setProfilePrompt] = useState(false);
+  const [profileName, setProfileName] = useState("");
+  const importInputRef = useRef(null);
+
+  useEffect(() => { scrSave(SCR_LS.tools, tools); }, [tools]);
+  useEffect(() => { scrSave(SCR_LS.cats, categories); }, [categories]);
+  useEffect(() => { scrSave(SCR_LS.pins, [...pins]); }, [pins]);
+  useEffect(() => { scrSave(SCR_LS.collapsed, [...collapsed]); }, [collapsed]);
+  useEffect(() => { scrSave(SCR_LS.gen, genState); }, [genState]);
+  useEffect(() => { scrSave(SCR_LS.profiles, savedProfiles); }, [savedProfiles]);
+  useEffect(() => { scrSave(SCR_LS.ai, aiMsgs.slice(-30)); }, [aiMsgs]);
+
+  // Pull live Firebase updates whenever another device edits the Scripts tab
+  useEffect(() => {
+    if (!cloudHub || !cloudHub.updatedAt || cloudHub.updatedAt <= lastCloudStampRef.current) return;
+    lastCloudStampRef.current = cloudHub.updatedAt;
+    skipCloudPushRef.current = true;
+    if (Array.isArray(cloudHub.tools) && cloudHub.tools.length) setTools(cloudHub.tools);
+    if (Array.isArray(cloudHub.categories) && cloudHub.categories.length) setCategories(cloudHub.categories);
+    if (Array.isArray(cloudHub.savedProfiles)) setSavedProfiles(cloudHub.savedProfiles);
+    if (cloudHub.genState && typeof cloudHub.genState === "object") {
+      setGenState({
+        selected: Array.isArray(cloudHub.genState.selected) ? cloudHub.genState.selected : [],
+        custom: Array.isArray(cloudHub.genState.custom) ? cloudHub.genState.custom : [],
+        tweaks: cloudHub.genState.tweaks && typeof cloudHub.genState.tweaks === "object" ? cloudHub.genState.tweaks : {}
+      });
+    }
+  }, [cloudHub]);
+
+  // Push any local Scripts tab change (apps, categories, profiles, queue/tweaks) to Firebase
+  useEffect(() => {
+    if (skipCloudPushRef.current) {
+      skipCloudPushRef.current = false;
+      return;
+    }
+    if (!onSaveCloudHub) return;
+    const stamp = Date.now();
+    lastCloudStampRef.current = stamp;
+    onSaveCloudHub({ tools, categories, savedProfiles, genState, updatedAt: stamp });
+  }, [tools, categories, savedProfiles, genState]);
+  useEffect(() => {
+    if (aiScrollRef.current) aiScrollRef.current.scrollTop = aiScrollRef.current.scrollHeight;
+  }, [aiMsgs, aiBusy]);
+  useEffect(() => { if (addToolTick > 0) openAddTool(); }, [addToolTick]);
+
+  const selectedSet = useMemo(() => new Set(genState.selected), [genState.selected]);
+  const wingetTools = useMemo(() => tools.filter(t => t.winget && t.winget.trim()), [tools]);
+  const nameMap = useMemo(() => {
+    const m = {};
+    wingetTools.forEach(t => { m[t.winget] = t.title; });
+    return m;
+  }, [wingetTools]);
+  const allCategories = useMemo(() => {
+    const extras = [...new Set(tools.map(t => t.category).filter(c => c && !categories.includes(c)))];
+    return [...categories, ...extras];
+  }, [categories, tools]);
+  const allTags = useMemo(() => {
+    const counts = new Map();
+    tools.forEach(t => (t.tags || []).forEach(tag => {
+      const clean = String(tag || "").trim();
+      if (clean) counts.set(clean, (counts.get(clean) || 0) + 1);
+    }));
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  }, [tools]);
+
+  const orderedSelectedIds = useMemo(() => {
+    const valid = new Set(wingetTools.map(t => t.winget));
+    const ordered = [];
+    allCategories.forEach(cat => {
+      wingetTools.filter(t => t.category === cat && selectedSet.has(t.winget)).forEach(t => {
+        if (!ordered.includes(t.winget)) ordered.push(t.winget);
+      });
+    });
+    genState.custom.forEach(id => {
+      if (!ordered.some(o => o.toLowerCase() === id.toLowerCase())) ordered.push(id);
+    });
+    return ordered.filter(id => valid.has(id) || genState.custom.includes(id));
+  }, [wingetTools, allCategories, selectedSet, genState.custom]);
+
+  const queuedManualApps = useMemo(() => {
+    return tools.filter(t => !t.winget && selectedSet.has("manual:" + t.id) && scrSafeUrl(t.url));
+  }, [tools, selectedSet]);
+
+  const totalQueuedCount = orderedSelectedIds.length + queuedManualApps.length;
+
+  const activeTweakCount = useMemo(() => SCR_TWEAKS.filter(t => (
+    genState.tweaks[t.id] === undefined ? t.def : !!genState.tweaks[t.id]
+  )).length, [genState.tweaks]);
+
+  const scriptText = useMemo(() => (
+    outTab === "json" ? scrBuildWingetJson(orderedSelectedIds) : scrBuildPowerShell(orderedSelectedIds, genState.tweaks, nameMap, queuedManualApps)
+  ), [outTab, orderedSelectedIds, genState.tweaks, nameMap, queuedManualApps]);
+
+  const effectiveQuery = (localSearch || searchQuery || "").trim().toLowerCase();
+
+  const filteredTools = useMemo(() => {
+    return tools.filter(t => {
+      if (catFilter !== "ALL" && t.category !== catFilter) return false;
+      if (tagFilter !== "ALL" && !scrHasTag(t, tagFilter)) return false;
+      if (wingetOnly && !t.winget) return false;
+      if (selectedOnly && (!t.winget || !selectedSet.has(t.winget))) return false;
+      if (effectiveQuery) {
+        const hay = [t.title, t.winget, t.category, t.desc, ...(t.tags || [])].join(" ").toLowerCase();
+        if (!hay.includes(effectiveQuery)) return false;
+      }
+      return true;
+    });
+  }, [tools, catFilter, tagFilter, wingetOnly, selectedOnly, selectedSet, effectiveQuery]);
+
+  const togglePkg = wingetId => {
+    if (!wingetId) return;
+    setActivePreset("");
+    setGenState(prev => {
+      const next = new Set(prev.selected);
+      if (next.has(wingetId)) next.delete(wingetId); else next.add(wingetId);
+      return { ...prev, selected: [...next] };
+    });
+  };
+  const removeQueued = id => {
+    setActivePreset("");
+    setGenState(prev => ({
+      ...prev,
+      selected: prev.selected.filter(x => x !== id),
+      custom: prev.custom.filter(x => x !== id)
+    }));
+  };
+  const setCategoryPkgs = (cat, on) => {
+    setActivePreset("");
+    const ids = wingetTools.filter(t => t.category === cat).map(t => t.winget);
+    setGenState(prev => {
+      const next = new Set(prev.selected);
+      ids.forEach(id => on ? next.add(id) : next.delete(id));
+      return { ...prev, selected: [...next] };
+    });
+  };
+  const setAllFilteredPkgs = on => {
+    setActivePreset("");
+    const q = (pkgSearch || searchQuery || "").trim().toLowerCase();
+    const ids = wingetTools.filter(t => !q || [t.title, t.winget, t.category].join(" ").toLowerCase().includes(q)).map(t => t.winget);
+    setGenState(prev => {
+      const next = new Set(prev.selected);
+      ids.forEach(id => on ? next.add(id) : next.delete(id));
+      return { ...prev, selected: [...next] };
+    });
+  };
+  const toggleTweak = id => {
+    setGenState(prev => {
+      const cur = prev.tweaks[id] === undefined ? !!SCR_TWEAKS.find(t => t.id === id)?.def : !!prev.tweaks[id];
+      return { ...prev, tweaks: { ...prev.tweaks, [id]: !cur } };
+    });
+  };
+  const togglePin = id => {
+    setPins(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+  const toggleCollapsed = cat => {
+    setCollapsed(prev => {
+      const next = new Set(prev);
+      if (next.has(cat)) next.delete(cat); else next.add(cat);
+      return next;
+    });
+  };
+  const applyBuiltinProfile = p => {
+    const ids = wingetTools.filter(p.match).map(t => t.winget);
+    setActivePreset(p.id);
+    setGenState(prev => ({ ...prev, selected: ids, tweaks: { ...prev.tweaks, ...(p.tweaks || {}) } }));
+    notify(`Preset "${p.label}" selected (${ids.length} apps)`);
+  };
+  const applySavedProfile = p => {
+    setActivePreset("saved:" + p.name);
+    setGenState({ selected: [...(p.selected || [])], custom: [...(p.custom || [])], tweaks: { ...(p.tweaks || {}) } });
+    notify(`Profile "${p.name}" loaded`);
+  };
+  const handleSaveProfile = e => {
+    e.preventDefault();
+    const name = profileName.trim();
+    if (!name) return;
+    setSavedProfiles(prev => [...prev.filter(p => p.name.toLowerCase() !== name.toLowerCase()), {
+      name,
+      selected: [...genState.selected],
+      custom: [...genState.custom],
+      tweaks: { ...genState.tweaks }
+    }]);
+    setProfileName("");
+    setProfilePrompt(false);
+    setActivePreset("saved:" + name);
+    notify(`Profile "${name}" saved`);
+  };
+  const deleteSavedProfile = idx => {
+    const removed = savedProfiles[idx];
+    setSavedProfiles(prev => prev.filter((_, i) => i !== idx));
+    if (removed) notify(`Profile "${removed.name}" deleted`);
+  };
+  const addCustomPackages = e => {
+    e.preventDefault();
+    const ids = customInput.split(/[,\s]+/).map(s => s.trim()).filter(Boolean);
+    if (!ids.length) return;
+    const bad = ids.filter(id => !SCR_WINGET_RE.test(id));
+    const good = ids.filter(id => SCR_WINGET_RE.test(id));
+    if (good.length) {
+      setActivePreset("");
+      setGenState(prev => {
+        const nextSel = new Set(prev.selected);
+        const nextCust = [...prev.custom];
+        good.forEach(id => {
+          const known = wingetTools.find(t => t.winget.toLowerCase() === id.toLowerCase());
+          if (known) nextSel.add(known.winget);
+          else if (!nextCust.some(c => c.toLowerCase() === id.toLowerCase())) nextCust.push(id);
+        });
+        return { ...prev, selected: [...nextSel], custom: nextCust };
+      });
+    }
+    setCustomInput(bad.join(", "));
+    if (bad.length) notify(`Invalid winget ID(s): ${bad.join(", ")} (use Publisher.App)`);
+    else if (good.length) notify(`Added ${good.join(", ")}`);
+  };
+  const copyText = (text, msg) => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(() => notify(msg)).catch(() => notify("Could not copy to clipboard"));
+    } else {
+      notify("Clipboard unavailable in this browser");
+    }
+  };
+  const downloadOutput = (format = outTab) => {
+    const date = new Date().toISOString().slice(0, 10);
+    if (format === "json") {
+      scrDownload(`SecondLifeUK-packages-${date}.json`, scrBuildWingetJson(orderedSelectedIds), "application/json");
+      notify("winget import JSON downloaded");
+    } else {
+      scrDownload(`SecondLifeUK-Provisioning-${date}.ps1`, "\uFEFF" + scrBuildPowerShell(orderedSelectedIds, genState.tweaks, nameMap, queuedManualApps));
+      notify("PowerShell script (.ps1) downloaded");
+    }
+  };
+  const openAddTool = () => {
+    setEmojiOpen(false);
+    setToolModal({ id: "", icon: "🔧", title: "", url: "", category: allCategories[0] || "Utilities & Repair", winget: "", desc: "", tags: "" });
+  };
+  const openEditTool = t => {
+    setEmojiOpen(false);
+    setToolModal({ ...t, tags: (t.tags || []).join(", ") });
+  };
+  const saveToolModal = e => {
+    e.preventDefault();
+    if (!toolModal) return;
+    const title = toolModal.title.trim();
+    const url = scrSafeUrl(toolModal.url);
+    const winget = toolModal.winget.trim();
+    if (!title) return notify("Please enter a tool title");
+    if (!url) return notify("Please enter a valid web link");
+    if (winget && !SCR_WINGET_RE.test(winget)) return notify("Winget ID should look like Publisher.App (no spaces)");
+    const clean = {
+      id: toolModal.id || String(Date.now()),
+      icon: (toolModal.icon || "").trim() || "🔗",
+      title,
+      url,
+      category: toolModal.category || allCategories[0] || "Utilities & Repair",
+      winget,
+      desc: (toolModal.desc || "").trim(),
+      tags: toolModal.tags.split(",").map(s => s.trim()).filter(Boolean)
+    };
+    setTools(prev => {
+      const idx = prev.findIndex(x => x.id === clean.id);
+      if (idx >= 0) {
+        const old = prev[idx];
+        if (old.winget && old.winget !== clean.winget && selectedSet.has(old.winget)) {
+          setGenState(g => {
+            const next = new Set(g.selected);
+            next.delete(old.winget);
+            if (clean.winget) next.add(clean.winget);
+            return { ...g, selected: [...next] };
+          });
+        }
+        return prev.map((x, i) => i === idx ? clean : x);
+      }
+      return [...prev, clean];
+    });
+    if (!categories.includes(clean.category)) setCategories(prev => [...prev, clean.category]);
+    setToolModal(null);
+    notify(toolModal.id ? `Updated "${title}"` : `Added "${title}"`);
+  };
+  const deleteTool = t => {
+    const idx = tools.findIndex(x => x.id === t.id);
+    if (idx < 0) return;
+    setTools(prev => prev.filter(x => x.id !== t.id));
+    notify(`Deleted "${t.title}"`, () => {
+      setTools(prev => {
+        const copy = [...prev];
+        copy.splice(Math.min(idx, copy.length), 0, t);
+        return copy;
+      });
+    });
+  };
+  const exportHubBackup = () => {
+    const date = new Date().toISOString().slice(0, 10);
+    scrDownload(`SecondLifeUK-Scripts-Hub-${date}.json`, JSON.stringify({ tools, categories, savedProfiles }, null, 2), "application/json");
+    notify("Scripts Hub backup exported");
+  };
+  const importHubBackup = e => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ""));
+        const importedTools = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.tools) ? parsed.tools : null;
+        if (!importedTools) return notify("File doesn't contain a valid tools list");
+        setTools(importedTools);
+        if (Array.isArray(parsed?.categories) && parsed.categories.length) setCategories(parsed.categories);
+        if (Array.isArray(parsed?.savedProfiles)) setSavedProfiles(parsed.savedProfiles);
+        notify(`Imported ${importedTools.length} tools`);
+      } catch {
+        notify("Could not read that JSON file");
+      }
+    };
+    reader.readAsText(file);
+  };
+  const resetDefaults = () => {
+    const prevTools = tools, prevCats = categories;
+    setTools(SCR_DEFAULT_TOOLS.map(t => ({ ...t })));
+    setCategories([...SCR_DEFAULT_CATEGORIES]);
+    notify("Tools & categories reset to defaults", () => {
+      setTools(prevTools);
+      setCategories(prevCats);
+    });
+  };
+  const addCategory = e => {
+    e.preventDefault();
+    const name = newCatName.trim();
+    if (!name) return;
+    if (categories.some(c => c.toLowerCase() === name.toLowerCase())) return notify("That category already exists");
+    setCategories(prev => [...prev, name]);
+    setNewCatName("");
+    notify(`Category "${name}" added`);
+  };
+  const moveCategory = (from, to) => {
+    if (to < 0 || to >= categories.length) return;
+    setCategories(prev => {
+      const next = [...prev];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return next;
+    });
+  };
+  const saveRenameCat = idx => {
+    const oldName = categories[idx];
+    const nextName = (editingCat?.val || "").trim();
+    if (!nextName || nextName === oldName) return setEditingCat(null);
+    if (categories.some((c, i) => i !== idx && c.toLowerCase() === nextName.toLowerCase())) return notify("A category with that name already exists");
+    setCategories(prev => prev.map((c, i) => i === idx ? nextName : c));
+    setTools(prev => prev.map(t => t.category === oldName ? { ...t, category: nextName } : t));
+    if (catFilter === oldName) setCatFilter(nextName);
+    setEditingCat(null);
+    notify(`Renamed to "${nextName}"`);
+  };
+  const deleteCategory = idx => {
+    const name = categories[idx];
+    const fallback = categories.find((_, i) => i !== idx) || "Utilities & Repair";
+    setCategories(prev => prev.filter((_, i) => i !== idx));
+    setTools(prev => prev.map(t => t.category === name ? { ...t, category: fallback } : t));
+    if (catFilter === name) setCatFilter("ALL");
+    notify(`Deleted category "${name}"`);
+  };
+
+  // Execute Scripts-tab-only actions (cannot touch Jobs, Stock, Expenses, Diary, QA, or Settings)
+  const applyScriptsActions = (actions, silent = false) => {
+    if (!Array.isArray(actions) || !actions.length) return [];
+    const logs = [];
+    let nextTools = [...tools];
+    let nextCats = [...categories];
+    let nextSelected = new Set(genState.selected);
+    let nextCustom = [...genState.custom];
+    let nextTweaks = { ...genState.tweaks };
+    let nextProfiles = [...savedProfiles];
+    let toolsChanged = false, catsChanged = false, genChanged = false, profChanged = false;
+
+    const findToolIdx = (title, winget) => nextTools.findIndex(x =>
+      (winget && x.winget && x.winget.toLowerCase() === String(winget).toLowerCase()) ||
+      (title && x.title.toLowerCase() === String(title).toLowerCase())
+    );
+
+    actions.forEach((act, idx) => {
+      const type = String(act?.type || (act?.title ? "ADD_APP" : "")).toUpperCase();
+      const d = act?.data || act || {};
+      if (type === "ADD_APP") {
+        const title = String(d.title || "").trim();
+        const url = scrSafeUrl(d.url);
+        const winget = String(d.winget || "").trim();
+        if (!title) return;
+        const validWinget = winget && SCR_WINGET_RE.test(winget) ? winget : "";
+        const existingIdx = findToolIdx(title, validWinget);
+        const finalUrl = url || (existingIdx >= 0 ? nextTools[existingIdx].url : "");
+        if (!validWinget && !finalUrl) {
+          if (!silent) notify(`Skipped "${title}" — manual downloads must have a valid https:// download link`);
+          return;
+        }
+        const cat = String(d.category || "").trim() || nextCats[0] || "Utilities & Repair";
+        if (!nextCats.includes(cat)) { nextCats.push(cat); catsChanged = true; }
+        const clean = {
+          id: existingIdx >= 0 ? nextTools[existingIdx].id : String(Date.now() + idx + Math.floor(Math.random() * 1000)),
+          icon: String(d.icon || "").trim() || "📦",
+          title,
+          url: finalUrl,
+          category: cat,
+          winget: validWinget,
+          desc: String(d.desc || "").trim(),
+          tags: Array.isArray(d.tags) ? d.tags.map(s => String(s).trim()).filter(Boolean) : []
+        };
+        if (existingIdx >= 0) {
+          nextTools[existingIdx] = { ...nextTools[existingIdx], ...clean };
+          logs.push(`Updated app "${title}"`);
+        } else {
+          nextTools.push(clean);
+          logs.push(`Added app "${title}"`);
+        }
+        toolsChanged = true;
+        if (d.queue) {
+          nextSelected.add(validWinget || ("manual:" + clean.id));
+          genChanged = true;
+        }
+      } else if (type === "EDIT_APP") {
+        const i = findToolIdx(d.matchTitle || d.title, d.matchWinget || d.winget);
+        if (i < 0) return;
+        const cur = nextTools[i];
+        const updated = { ...cur };
+        if (d.title !== undefined && String(d.title).trim()) updated.title = String(d.title).trim();
+        if (d.icon !== undefined && String(d.icon).trim()) updated.icon = String(d.icon).trim();
+        if (d.url !== undefined && scrSafeUrl(d.url)) updated.url = scrSafeUrl(d.url);
+        if (d.category !== undefined && String(d.category).trim()) {
+          updated.category = String(d.category).trim();
+          if (!nextCats.includes(updated.category)) { nextCats.push(updated.category); catsChanged = true; }
+        }
+        if (d.winget !== undefined) {
+          const wg = String(d.winget || "").trim();
+          if (!wg || SCR_WINGET_RE.test(wg)) {
+            if (cur.winget && cur.winget !== wg && nextSelected.has(cur.winget)) {
+              nextSelected.delete(cur.winget);
+              if (wg) nextSelected.add(wg);
+              genChanged = true;
+            }
+            updated.winget = wg;
+          }
+        }
+        if (d.desc !== undefined) updated.desc = String(d.desc).trim();
+        if (Array.isArray(d.tags)) updated.tags = d.tags.map(s => String(s).trim()).filter(Boolean);
+        nextTools[i] = updated;
+        toolsChanged = true;
+        logs.push(`Edited "${updated.title}"`);
+      } else if (type === "DELETE_APP") {
+        const i = findToolIdx(d.title || d.matchTitle, d.winget || d.matchWinget);
+        if (i < 0) return;
+        const removed = nextTools.splice(i, 1)[0];
+        toolsChanged = true;
+        if (removed.winget && nextSelected.has(removed.winget)) { nextSelected.delete(removed.winget); genChanged = true; }
+        logs.push(`Deleted "${removed.title}"`);
+      } else if (type === "ADD_CATEGORY") {
+        const name = String(d.name || d.category || "").trim();
+        if (name && !nextCats.some(c => c.toLowerCase() === name.toLowerCase())) {
+          nextCats.push(name);
+          catsChanged = true;
+          logs.push(`Added category "${name}"`);
+        }
+      } else if (type === "RENAME_CATEGORY") {
+        const oldName = String(d.oldName || d.from || "").trim();
+        const newName = String(d.newName || d.to || "").trim();
+        const ci = nextCats.findIndex(c => c.toLowerCase() === oldName.toLowerCase());
+        if (ci >= 0 && newName && !nextCats.some((c, k) => k !== ci && c.toLowerCase() === newName.toLowerCase())) {
+          const exactOld = nextCats[ci];
+          nextCats[ci] = newName;
+          nextTools = nextTools.map(t => t.category === exactOld ? { ...t, category: newName } : t);
+          catsChanged = true;
+          toolsChanged = true;
+          logs.push(`Renamed category "${exactOld}" to "${newName}"`);
+        }
+      } else if (type === "DELETE_CATEGORY") {
+        const name = String(d.name || d.category || "").trim();
+        const ci = nextCats.findIndex(c => c.toLowerCase() === name.toLowerCase());
+        if (ci >= 0 && nextCats.length > 1) {
+          const exact = nextCats.splice(ci, 1)[0];
+          const fallback = nextCats[0] || "Utilities & Repair";
+          nextTools = nextTools.map(t => t.category === exact ? { ...t, category: fallback } : t);
+          catsChanged = true;
+          toolsChanged = true;
+          logs.push(`Deleted category "${exact}" (moved apps to ${fallback})`);
+        }
+      } else if (type === "QUEUE_APPS") {
+        const resolveId = v => {
+          const s = String(v || "").trim();
+          const hit = nextTools.find(t => t.winget && (t.winget.toLowerCase() === s.toLowerCase() || t.title.toLowerCase() === s.toLowerCase()));
+          return hit ? hit.winget : (SCR_WINGET_RE.test(s) ? s : "");
+        };
+        if (Array.isArray(d.set)) {
+          nextSelected = new Set(d.set.map(resolveId).filter(Boolean));
+          genChanged = true;
+          logs.push(`Set script queue to ${nextSelected.size} app(s)`);
+        }
+        if (Array.isArray(d.add)) {
+          let n = 0;
+          d.add.map(resolveId).filter(Boolean).forEach(id => { nextSelected.add(id); n++; });
+          if (n) { genChanged = true; logs.push(`Queued ${n} app(s)`); }
+        }
+        if (Array.isArray(d.remove)) {
+          let n = 0;
+          d.remove.map(resolveId).filter(Boolean).forEach(id => { if (nextSelected.delete(id)) n++; });
+          if (n) { genChanged = true; logs.push(`Removed ${n} app(s) from queue`); }
+        }
+      } else if (type === "SET_TWEAKS" && d.tweaks && typeof d.tweaks === "object") {
+        const validIds = new Set(SCR_TWEAKS.map(t => t.id));
+        let n = 0;
+        Object.entries(d.tweaks).forEach(([k, v]) => {
+          if (validIds.has(k)) { nextTweaks[k] = !!v; n++; }
+        });
+        if (n) { genChanged = true; logs.push(`Updated ${n} Windows tweak(s)`); }
+      } else if (type === "SAVE_PROFILE") {
+        const name = String(d.name || "").trim();
+        if (name) {
+          nextProfiles = [...nextProfiles.filter(p => p.name.toLowerCase() !== name.toLowerCase()), {
+            name,
+            selected: [...nextSelected],
+            custom: [...nextCustom],
+            tweaks: { ...nextTweaks }
+          }];
+          profChanged = true;
+          logs.push(`Saved profile "${name}"`);
+        }
+      } else if (type === "DELETE_PROFILE") {
+        const name = String(d.name || "").trim();
+        const before = nextProfiles.length;
+        nextProfiles = nextProfiles.filter(p => p.name.toLowerCase() !== name.toLowerCase());
+        if (nextProfiles.length < before) { profChanged = true; logs.push(`Deleted profile "${name}"`); }
+      }
+    });
+
+    if (toolsChanged) setTools(nextTools);
+    if (catsChanged) setCategories(nextCats);
+    if (genChanged) { setActivePreset(""); setGenState({ selected: [...nextSelected], custom: nextCustom, tweaks: nextTweaks }); }
+    if (profChanged) setSavedProfiles(nextProfiles);
+    if (!silent && logs.length) notify(logs.length === 1 ? logs[0] : `Applied ${logs.length} Scripts changes`);
+    return logs;
+  };
+
+  const commitAiApps = (apps, silent = false) => applyScriptsActions(apps.map(a => ({ type: "ADD_APP", data: a })), silent);
+
+  const sendAiPrompt = async textOverride => {
+    const promptText = String(textOverride ?? aiInput).trim();
+    if (!promptText || aiBusy) return;
+    if (!apiKey) {
+      notify("Add your Gemini API key in Settings first");
+      return;
+    }
+    const userMsg = { id: String(Date.now()), role: "user", text: promptText };
+    const nextHistory = [...aiMsgs, userMsg];
+    setAiMsgs(nextHistory);
+    setAiInput("");
+    setAiBusy(true);
+    try {
+      const modelChain = [
+        { model: "gemini-2.5-flash", search: true },
+        { model: "gemini-2.5-flash", search: false },
+        { model: "gemini-3-flash-preview", search: false }
+      ];
+      const existingSummary = tools.map(t => `${t.title} (${t.winget || "no winget"}, ${t.category})`).join("; ");
+      const tweakIds = SCR_TWEAKS.map(t => t.id).join(", ");
+      const sysPrompt = [
+        "You are the Second Life UK Scripts Tab Assistant inside the workshop tracker.",
+        "SCOPE: You have FULL permission to add, edit, delete, organise, queue, and tweak ANYTHING inside the Scripts tab ONLY (apps, categories, script queue, Windows tweaks, and saved profiles). You CANNOT and must NOT claim to edit Jobs, Stock, Expenses, Diary, QA Logs, or global Settings.",
+        "Categories currently in use: " + allCategories.join(", ") + ".",
+        "Valid Windows tweak IDs: " + tweakIds + ".",
+        "Currently queued winget IDs: " + orderedSelectedIds.join(", ") + ".",
+        "Saved profiles: " + (savedProfiles.map(p => p.name).join(", ") || "none") + ".",
+        "Current apps in the Scripts tab: " + existingSummary,
+        "CRITICAL INTENT RULE:",
+        "1) If the user DIRECTLY asks to add, edit, update, rename, delete, queue, unqueue, toggle tweaks, or manage categories/profiles (or confirms a previous suggestion), return mode 'apply' so it runs immediately.",
+        "2) If the user asks for SUGGESTIONS, recommendations, ideas, or 'what apps should I use for X', return mode 'suggest' and ASK the user if they want you to apply those changes before doing anything.",
+        "Whenever your reply proposes or executes Scripts-tab changes, include ONE JSON block at the very end wrapped in <SCRIPTS_ACTIONS>...</SCRIPTS_ACTIONS> with shape:",
+        '{"mode":"apply"|"suggest","actions":[...]}',
+        "Supported action objects:",
+        '- {"type":"ADD_APP","summary":"Add MSI Afterburner","data":{"title":"MSI Afterburner","icon":"🔥","url":"https://...","category":"Utilities & Repair","winget":"Guru3D.Afterburner","desc":"Short description","tags":["Benchmarking"],"queue":false}}',
+        '- {"type":"EDIT_APP","summary":"Update VLC description","data":{"matchTitle":"VLC Media Player","title":"...","icon":"...","url":"...","category":"...","winget":"...","desc":"...","tags":["..."]}}',
+        '- {"type":"DELETE_APP","summary":"Remove Opera GX","data":{"title":"Opera GX"}}',
+        '- {"type":"ADD_CATEGORY","summary":"Create Security category","data":{"name":"Security"}}',
+        '- {"type":"RENAME_CATEGORY","summary":"Rename Gaming to Games","data":{"oldName":"Gaming","newName":"Games"}}',
+        '- {"type":"DELETE_CATEGORY","summary":"Delete Development category","data":{"name":"Development"}}',
+        '- {"type":"QUEUE_APPS","summary":"Queue Steam and Discord","data":{"add":["Valve.Steam","Discord.Discord"],"remove":[]}}',
+        '- {"type":"SET_TWEAKS","summary":"Enable dark mode and UK region","data":{"tweaks":{"darkMode":true,"ukRegion":true}}}',
+        '- {"type":"SAVE_PROFILE","summary":"Save Gaming Refurb profile","data":{"name":"Gaming Refurb"}}',
+        '- {"type":"DELETE_PROFILE","summary":"Delete old profile","data":{"name":"Old Profile"}}',
+        "Double-check that every winget ID is a real Microsoft winget ID in Publisher.App format with no spaces.",
+        "MANUAL DOWNLOAD RULE: If an app has no real winget ID (so winget is empty string), you MUST include its real official https:// download page URL in url so the PowerShell script can open it in the browser. Never include a manual-download app in <SCRIPTS_ACTIONS> without a real https:// download URL.",
+        "Format your visible reply nicely using **bold** highlights, bullet lists (- ), and `backticks` for winget IDs."
+      ].join("\n");
+
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const isBusy = (status, d) => {
+        const msg = (d?.error?.message || "").toLowerCase();
+        return status === 429 || status === 500 || status === 503 || status === 504 || d?.error?.status === "UNAVAILABLE" || d?.error?.status === "RESOURCE_EXHAUSTED" || msg.includes("high demand") || msg.includes("overloaded");
+      };
+      let data = null, lastErr = null;
+      outer: for (let mi = 0; mi < modelChain.length; mi++) {
+        const { model, search } = modelChain[mi];
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const payload = {
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          contents: nextHistory.slice(-12).map(m => ({ role: m.role === "model" ? "model" : "user", parts: [{ text: m.raw || m.text }] })),
+          ...(search ? { tools: [{ google_search: {} }] } : {})
+        };
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            const d = await res.json();
+            if (!res.ok) {
+              lastErr = new Error(d?.error?.message || `API error ${res.status}`);
+              if (search && res.status === 400) break;
+              if (isBusy(res.status, d) && attempt < 1) { await sleep(450); continue; }
+              if (isBusy(res.status, d) || res.status === 404) break;
+              throw lastErr;
+            }
+            data = d;
+            break outer;
+          } catch (err) {
+            lastErr = err;
+            if (attempt < 1) await sleep(400);
+          }
+        }
+      }
+      if (!data) throw lastErr || new Error("AI request failed");
+      const rawReply = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim() || "Done.";
+      let apps = [];
+      let actions = [];
+      let mode = "suggest";
+      const actMatch = rawReply.match(/<SCRIPTS_ACTIONS>([\s\S]*?)<\/SCRIPTS_ACTIONS>/i) || rawReply.match(/<APPS_JSON>([\s\S]*?)<\/APPS_JSON>/i);
+      const cleanText = rawReply.replace(/<(?:SCRIPTS_ACTIONS|APPS_JSON)>[\s\S]*?<\/(?:SCRIPTS_ACTIONS|APPS_JSON)>/gi, "").trim();
+      if (actMatch) {
+        try {
+          const parsed = JSON.parse(actMatch[1].trim().replace(/^```json|```$/g, "").trim());
+          if (Array.isArray(parsed)) {
+            actions = parsed.map(x => x.type ? x : { type: "ADD_APP", data: x });
+            mode = /\b(suggest|recommend|ideas?|what\s+(apps?|tools?)|best\s+free)\b/i.test(promptText) ? "suggest" : "apply";
+          } else if (parsed && Array.isArray(parsed.actions)) {
+            actions = parsed.actions;
+            mode = parsed.mode === "apply" || parsed.mode === "add" ? "apply" : "suggest";
+          } else if (parsed && Array.isArray(parsed.apps)) {
+            actions = parsed.apps.map(x => ({ type: "ADD_APP", data: x }));
+            mode = parsed.mode === "apply" || parsed.mode === "add" ? "apply" : "suggest";
+          } else if (parsed && parsed.type) {
+            actions = [parsed];
+            mode = "apply";
+          }
+        } catch {}
+      }
+      apps = actions.filter(a => String(a.type || "").toUpperCase() === "ADD_APP").map(a => a.data || a);
+      const nonAddActions = actions.filter(a => String(a.type || "").toUpperCase() !== "ADD_APP");
+      let appliedLogs = [];
+      let autoApplied = false;
+      if (actions.length && aiAutoSave && mode === "apply") {
+        appliedLogs = applyScriptsActions(actions, false);
+        autoApplied = true;
+      }
+      setAiMsgs(prev => [...prev, { id: String(Date.now() + 1), role: "model", text: cleanText || (appliedLogs.length ? appliedLogs.join(", ") : "Done."), raw: rawReply, apps, actions, nonAddActions, mode, autoApplied, appliedLogs }]);
+    } catch (err) {
+      setAiMsgs(prev => [...prev, { id: String(Date.now() + 1), role: "model", err: true, text: err?.message || "Something went wrong contacting Gemini." }]);
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
+  const renderDirRow = t => {
+    const picked = !!(t.winget && selectedSet.has(t.winget));
+    const isPinned = pins.has(t.id);
+    return React.createElement("div", { key: t.id, className: `scr-item${picked ? " picked" : ""}` },
+      React.createElement("span", { className: "scr-ico", "aria-hidden": true }, t.icon || "🔗"),
+      React.createElement("div", { className: "scr-item-main" },
+        React.createElement("h4", null, t.title),
+        t.winget && React.createElement("button", {
+          type: "button",
+          className: "scr-wg",
+          title: "Click to copy single-app winget install command",
+          onClick: () => copyText(`winget install --id ${t.winget} -e --accept-package-agreements --accept-source-agreements`, `Copied winget command for ${t.title}`)
+        }, React.createElement(Icon, { name: "copy", size: 11 }), " ", t.winget)
+      ),
+      React.createElement("div", { className: "scr-item-desc" },
+        t.desc && React.createElement("p", null, t.desc),
+        t.tags?.length > 0 && React.createElement("div", { className: "scr-tags" }, t.tags.map(tag => React.createElement("span", { key: tag, className: "scr-tag" }, tag)))
+      ),
+      React.createElement("div", { className: "scr-item-acts" },
+        React.createElement("a", { href: scrSafeUrl(t.url) || "#", target: "_blank", rel: "noopener noreferrer", className: "b" }, React.createElement(Icon, { name: "link", size: 13 }), " Open"),
+        t.winget && React.createElement("button", {
+          type: "button",
+          className: `b${picked ? " pri" : ""}`,
+          onClick: () => togglePkg(t.winget)
+        }, React.createElement(Icon, { name: picked ? "check" : "plus", size: 13 }), picked ? " Queued" : " Queue"),
+        React.createElement("button", { type: "button", className: `scr-ib pin${isPinned ? " on" : ""}`, title: isPinned ? "Unpin" : "Pin", onClick: () => togglePin(t.id) }, isPinned ? "★" : "☆"),
+        React.createElement("button", { type: "button", className: "scr-ib", title: "Edit", onClick: () => openEditTool(t) }, React.createElement(Icon, { name: "pencil", size: 13 })),
+        React.createElement("button", { type: "button", className: "scr-ib del", title: "Delete", onClick: () => deleteTool(t) }, React.createElement(Icon, { name: "trash", size: 13 }))
+      )
+    );
+  };
+
+  const pinnedTools = useMemo(() => filteredTools.filter(t => pins.has(t.id)), [filteredTools, pins]);
+  const groupedHub = useMemo(() => {
+    const map = {};
+    filteredTools.forEach(t => { (map[t.category] = map[t.category] || []).push(t); });
+    if (sortMode === "az") return [["All tools (A–Z)", [...filteredTools].sort((a, b) => a.title.localeCompare(b.title))]];
+    return allCategories.filter(c => map[c]?.length).map(c => [c, map[c]]);
+  }, [filteredTools, allCategories, sortMode]);
+
+  const groupedGenPkgs = useMemo(() => {
+    const q = (pkgSearch || searchQuery || "").trim().toLowerCase();
+    const map = {};
+    tools.forEach(t => {
+      if (q && ![t.title, t.winget || "manual download", t.category, t.desc || ""].join(" ").toLowerCase().includes(q)) return;
+      (map[t.category] = map[t.category] || []).push(t);
+    });
+    return allCategories.filter(c => map[c]?.length).map(c => [c, map[c]]);
+  }, [tools, allCategories, pkgSearch, searchQuery]);
+
+  return React.createElement("div", { className: "tb scr-wrap" },
+    React.createElement("input", { ref: importInputRef, type: "file", accept: ".json,application/json", style: { display: "none" }, onChange: importHubBackup }),
+
+    // Clean top bar
+    React.createElement("div", { className: "tb-box tb-in scr-top" },
+      React.createElement("div", { className: "scr-top-left" },
+        React.createElement("span", { className: "scr-top-ic" }, React.createElement(Icon, { name: "terminal", size: 22 })),
+        React.createElement("div", { className: "scr-top-copy" },
+          React.createElement("h2", null, "PC Provisioning Scripts"),
+          React.createElement("p", null, "Pick apps and Windows tweaks, then download a ready-to-run setup script with live progress bars.")
+        )
+      ),
+      React.createElement("div", { className: "scr-top-right" },
+        React.createElement("button", { type: "button", className: "b", onClick: openAddTool }, React.createElement(Icon, { name: "plus", size: 14 }), " Add app"),
+        React.createElement("button", { type: "button", className: "b pri", onClick: () => downloadOutput("ps1") },
+          React.createElement(Icon, { name: "down", size: 15 }), ` Download .ps1 (${totalQueuedCount})`
+        )
+      )
+    ),
+
+    // SINGLE UNIFIED VIEW: SCRIPT BUILDER + EMBEDDED AI ADD
+    React.createElement("div", { className: "scr-builder" },
+      React.createElement("div", { className: "scr-col" },
+        // Step 1: Presets
+        React.createElement("div", { className: "tb-box tb-in scr-panel" },
+          React.createElement("div", { className: "scr-phead" },
+            React.createElement("div", { className: "scr-phead-title" },
+              React.createElement("span", { className: "scr-step" }, "1"),
+              React.createElement("h3", null, "Choose a Preset")
+            ),
+            React.createElement("button", { type: "button", className: "b", style: { padding: "5px 12px", fontSize: 12 }, onClick: () => setProfilePrompt(v => !v) }, React.createElement(Icon, { name: "plus", size: 13 }), " Save custom")
+          ),
+          React.createElement("div", { className: "scr-presets" },
+            SCR_BUILTIN_PROFILES.map(p => {
+              const cnt = wingetTools.filter(p.match).length;
+              return React.createElement("button", {
+                key: p.id,
+                type: "button",
+                className: `scr-preset${activePreset === p.id ? " on" : ""}`,
+                onClick: () => applyBuiltinProfile(p)
+              },
+                React.createElement("span", { className: "scr-preset-ic" }, p.icon),
+                React.createElement("span", null, React.createElement("b", null, p.label), React.createElement("small", null, `${cnt} apps`))
+              );
+            })
+          ),
+          profilePrompt && React.createElement("form", { className: "scr-inline-form", onSubmit: handleSaveProfile },
+            React.createElement("input", { type: "text", placeholder: "Name your profile (e.g. Dell Latitude office build)…", value: profileName, onChange: e => setProfileName(e.target.value), autoFocus: true }),
+            React.createElement("button", { type: "submit", className: "b pri" }, "Save"),
+            React.createElement("button", { type: "button", className: "b", onClick: () => setProfilePrompt(false) }, "Cancel")
+          ),
+          savedProfiles.length > 0 && React.createElement("div", { className: "scr-chips" },
+            React.createElement("small", { style: { color: "var(--mu)", fontSize: 11.5 } }, "Saved:"),
+            savedProfiles.map((p, i) => React.createElement("span", { key: p.name + i, className: `scr-chip${activePreset === "saved:" + p.name ? " on" : ""}` },
+              React.createElement("span", { onClick: () => applySavedProfile(p) }, "🔖 ", p.name, " ", React.createElement("em", null, (p.selected?.length || 0) + (p.custom?.length || 0))),
+              React.createElement("button", { type: "button", className: "del-x", title: "Delete profile", onClick: () => deleteSavedProfile(i) }, "×")
+            ))
+          )
+        ),
+
+        // Step 2: Apps
+        React.createElement("div", { className: "tb-box tb-in scr-panel" },
+          React.createElement("div", { className: "scr-phead" },
+            React.createElement("div", { className: "scr-phead-title" },
+              React.createElement("span", { className: "scr-step" }, "2"),
+              React.createElement("h3", null, "Select Apps to Install")
+            ),
+            React.createElement("div", { style: { display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" } },
+              React.createElement("button", { type: "button", className: `b${editAppsMode ? " pri" : ""}`, style: { padding: "5px 11px", fontSize: 12 }, onClick: () => setEditAppsMode(v => !v) }, React.createElement(Icon, { name: "pencil", size: 12 }), editAppsMode ? " Done editing" : " Edit"),
+              React.createElement("button", { type: "button", className: "b", style: { padding: "5px 11px", fontSize: 12 }, onClick: () => setCatModalOpen(true) }, React.createElement(Icon, { name: "layers", size: 12 }), " Categories"),
+              React.createElement("button", { type: "button", className: "b", style: { padding: "5px 11px", fontSize: 12 }, onClick: () => setAllFilteredPkgs(true) }, "Select all"),
+              React.createElement("button", { type: "button", className: "b", style: { padding: "5px 11px", fontSize: 12 }, onClick: () => setAllFilteredPkgs(false) }, "Clear")
+            )
+          ),
+          editAppsMode && React.createElement("div", { className: "scr-edit-banner" },
+            React.createElement("span", null, "Edit mode — click the pencil to edit an app's details or trash to delete it."),
+            React.createElement("div", { style: { display: "flex", gap: 6 } },
+              React.createElement("button", { type: "button", className: "b", style: { padding: "4px 10px", fontSize: 12 }, onClick: openAddTool }, React.createElement(Icon, { name: "plus", size: 12 }), " New app"),
+              React.createElement("button", { type: "button", className: "b", style: { padding: "4px 10px", fontSize: 12 }, onClick: () => setCatModalOpen(true) }, React.createElement(Icon, { name: "layers", size: 12 }), " Manage categories")
+            )
+          ),
+          React.createElement("div", { className: "scr-search" },
+            React.createElement(Icon, { name: "search", size: 15 }),
+            React.createElement("input", { type: "search", placeholder: "Search apps or winget IDs…", value: pkgSearch, onChange: e => setPkgSearch(e.target.value) })
+          ),
+          React.createElement("div", { className: "scr-cat-stack" },
+            groupedGenPkgs.length === 0
+              ? React.createElement("small", { style: { color: "var(--mu)", padding: "12px 0", textAlign: "center" } }, "No apps match that search.")
+              : groupedGenPkgs.map(([cat, list]) => {
+                  const keyOf = t => t.winget || ("manual:" + t.id);
+                  const nSel = list.filter(t => selectedSet.has(keyOf(t))).length;
+                  return React.createElement("div", { key: cat, className: "scr-cat-block" },
+                    React.createElement("div", { className: "scr-cat-label" },
+                      React.createElement("b", null, cat, " ", React.createElement("span", null, `${nSel}/${list.length}`)),
+                      React.createElement("div", { className: "scr-cat-links" },
+                        React.createElement("button", { type: "button", onClick: () => setCategoryPkgs(cat, true) }, "All"),
+                        React.createElement("button", { type: "button", className: "dim", onClick: () => setCategoryPkgs(cat, false) }, "None")
+                      )
+                    ),
+                    React.createElement("div", { className: "scr-app-grid" },
+                      list.map(t => {
+                        const k = keyOf(t);
+                        const on = selectedSet.has(k);
+                        const isManual = !t.winget;
+                        return React.createElement("div", {
+                          key: t.id,
+                          role: editAppsMode ? undefined : "button",
+                          tabIndex: editAppsMode ? undefined : 0,
+                          className: `scr-app${editAppsMode ? " editing" : on ? " on" : ""}`,
+                          onClick: () => { if (!editAppsMode) togglePkg(k); },
+                          onKeyDown: e => { if (!editAppsMode && (e.key === " " || e.key === "Enter")) { e.preventDefault(); togglePkg(k); } }
+                        },
+                          React.createElement("span", { className: "scr-app-ic" }, t.icon || "🔗"),
+                          React.createElement("span", { className: "scr-app-txt" }, React.createElement("b", null, t.title), React.createElement("small", null, isManual ? "Manual download (opens link)" : t.winget)),
+                          editAppsMode ? React.createElement("div", { className: "scr-app-edit-acts", onClick: e => e.stopPropagation() },
+                            React.createElement("button", { type: "button", className: "scr-ib", title: `Edit ${t.title}`, onClick: () => openEditTool(t) }, React.createElement(Icon, { name: "pencil", size: 13 })),
+                            React.createElement("button", { type: "button", className: "scr-ib del", title: `Delete ${t.title}`, onClick: () => deleteTool(t) }, React.createElement(Icon, { name: "trash", size: 13 }))
+                          ) : React.createElement("div", { className: "scr-app-edit-acts" },
+                            isManual && scrSafeUrl(t.url) && React.createElement("a", { href: scrSafeUrl(t.url), target: "_blank", rel: "noopener noreferrer", className: "scr-ib scr-app-hover-edit", title: `Open ${t.title} download page`, onClick: e => e.stopPropagation() }, React.createElement(Icon, { name: "link", size: 12 })),
+                            React.createElement("button", { type: "button", className: "scr-ib scr-app-hover-edit", title: `Edit ${t.title}`, onClick: e => { e.stopPropagation(); openEditTool(t); } }, React.createElement(Icon, { name: "pencil", size: 12 })),
+                            React.createElement("span", { className: "scr-check", "aria-hidden": true }, on && React.createElement(Icon, { name: "check", size: 11 }))
+                          )
+                        );
+                      })
+                    )
+                  );
+                })
+          ),
+          React.createElement("form", { className: "scr-inline-form", onSubmit: addCustomPackages },
+            React.createElement("input", { type: "text", placeholder: "Add extra winget ID(s), e.g. Valve.Steam, 7zip.7zip", value: customInput, onChange: e => setCustomInput(e.target.value) }),
+            React.createElement("button", { type: "submit", className: "b" }, React.createElement(Icon, { name: "plus", size: 14 }), " Add")
+          )
+        ),
+
+        // Step 3: Windows Tweaks
+        React.createElement("div", { className: "tb-box tb-in scr-panel" },
+          React.createElement("div", { className: "scr-phead" },
+            React.createElement("div", { className: "scr-phead-title" },
+              React.createElement("span", { className: "scr-step" }, "3"),
+              React.createElement("h3", null, "Windows Tweaks & Options")
+            ),
+            React.createElement("small", null, `${activeTweakCount} active`)
+          ),
+          React.createElement("div", { className: "scr-tweak-list" },
+            SCR_TWEAKS.map(t => {
+              const on = genState.tweaks[t.id] === undefined ? t.def : !!genState.tweaks[t.id];
+              return React.createElement("div", {
+                key: t.id,
+                role: "switch",
+                "aria-checked": on,
+                tabIndex: 0,
+                className: `scr-tweak-row${on ? " on" : ""}`,
+                onClick: () => toggleTweak(t.id),
+                onKeyDown: e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggleTweak(t.id); } }
+              },
+                React.createElement("div", { className: "scr-tweak-copy" }, React.createElement("b", null, t.label), React.createElement("small", null, t.desc)),
+                React.createElement("span", { className: "scr-switch", "aria-hidden": true })
+              );
+            })
+          )
+        )
+      ),
+
+      // Right Sticky Column: Human-Readable Build Summary + Export + Collapsible Code
+      React.createElement("div", { className: "scr-col scr-sticky" },
+        React.createElement("div", { className: "tb-box tb-in scr-panel" },
+          React.createElement("div", { className: "scr-phead" },
+            React.createElement("h3", null, "Ready to Build"),
+            React.createElement("small", null, outTab === "ps1" ? "PowerShell .ps1" : "winget .json")
+          ),
+          React.createElement("div", { className: "scr-summary-nums" },
+            React.createElement("div", { className: "scr-snum" }, React.createElement("b", null, totalQueuedCount), React.createElement("small", null, "Apps queued")),
+            React.createElement("div", { className: "scr-snum" }, React.createElement("b", null, activeTweakCount), React.createElement("small", null, "Tweaks enabled"))
+          ),
+          totalQueuedCount > 0 ? React.createElement("div", { className: "scr-queue-box" },
+            orderedSelectedIds.map(id => React.createElement("span", { key: id, className: "scr-qpill" },
+              nameMap[id] || id,
+              React.createElement("button", { type: "button", title: `Remove ${nameMap[id] || id}`, onClick: () => removeQueued(id) }, "×")
+            )),
+            queuedManualApps.map(m => React.createElement("span", { key: "manual:" + m.id, className: "scr-qpill" },
+              "🔗 ", m.title,
+              React.createElement("button", { type: "button", title: `Remove ${m.title}`, onClick: () => removeQueued("manual:" + m.id) }, "×")
+            ))
+          ) : React.createElement("small", { style: { color: "var(--mu)" } }, "No apps selected yet — pick a preset or click apps on the left."),
+
+          React.createElement("div", { className: "scr-export-acts" },
+            React.createElement("button", { type: "button", className: "b pri", style: { width: "100%", justifyContent: "center", minHeight: 42 }, onClick: () => downloadOutput("ps1") },
+              React.createElement(Icon, { name: "down", size: 16 }), " Download PowerShell Script (.ps1)"
+            ),
+            React.createElement("div", { className: "scr-export-row" },
+              React.createElement("button", { type: "button", className: "b", onClick: () => copyText(scriptText, outTab === "json" ? "winget JSON copied" : "PowerShell script copied") },
+                React.createElement(Icon, { name: "copy", size: 14 }), " Copy"
+              ),
+              React.createElement("button", { type: "button", className: "b", onClick: () => downloadOutput("json") },
+                React.createElement(Icon, { name: "down", size: 14 }), " winget .json"
+              )
+            )
+          ),
+
+          React.createElement("div", { className: "scr-help" },
+            "On the refurb PC, right-click the downloaded file → ", React.createElement("b", null, "Run with PowerShell"), ". It lists all packages, shows a progress bar for each, and displays a final succeeded/failed summary."
+          ),
+
+          React.createElement("button", { type: "button", className: "scr-code-toggle", onClick: () => setShowCode(v => !v) },
+            React.createElement("span", null, showCode ? "Hide generated script" : "Inspect generated script"),
+            React.createElement(Icon, { name: showCode ? "down" : "right", size: 14 })
+          ),
+
+          showCode && React.createElement(Fragment, null,
+            React.createElement("div", { className: "seg", role: "tablist" },
+              React.createElement("button", { type: "button", className: outTab === "ps1" ? "on" : "", onClick: () => setOutTab("ps1") }, "PowerShell (.ps1)"),
+              React.createElement("button", { type: "button", className: outTab === "json" ? "on" : "", onClick: () => setOutTab("json") }, "winget (.json)")
+            ),
+            React.createElement("pre", { className: "scr-code" }, scriptText)
+          )
+        ),
+
+        // EMBEDDED AI ADD PANEL RIGHT INSIDE SCRIPT BUILDER
+        React.createElement("div", { className: "tb-box tb-in scr-ai-shell" },
+          React.createElement("div", { className: "scr-ai-head" },
+            React.createElement("div", { className: "scr-ai-head-left" },
+              React.createElement("span", { className: "scr-top-ic", style: { width: 34, height: 34, borderRadius: 10 } }, React.createElement(Icon, { name: "sparkles", size: 17 })),
+              React.createElement("div", null,
+                React.createElement("h3", null, "Scripts AI Assistant"),
+                React.createElement("small", null, "Add, edit, delete apps, categories, queue & tweaks")
+              )
+            ),
+            React.createElement("div", { className: "scr-ai-head-right" },
+              React.createElement("button", {
+                type: "button",
+                className: `scr-chip${aiAutoSave ? " on" : ""}`,
+                onClick: () => setAiAutoSave(v => !v),
+                title: "Automatically save apps suggested by AI into your tools list"
+              }, aiAutoSave ? "Auto-save: ON" : "Auto-save: OFF"),
+              aiMsgs.length > 0 && React.createElement("button", { type: "button", className: "b", style: { padding: "4px 10px", fontSize: 11.5 }, onClick: () => setAiMsgs([]) }, "Clear")
+            )
+          ),
+
+          React.createElement("div", { className: "scr-ai-msgs", ref: aiScrollRef },
+            !apiKey && React.createElement("div", { className: "scr-ai-nokey" },
+              React.createElement("span", null, "Add your Gemini API key in Settings to use AI Add."),
+              React.createElement("button", { type: "button", className: "b pri", style: { padding: "5px 11px", fontSize: 12 }, onClick: onOpenSettings }, "Settings")
+            ),
+            aiMsgs.length === 0 ? React.createElement("div", { className: "scr-ai-empty" },
+              React.createElement("h4", null, "Add any app with AI"),
+              React.createElement("p", null, "Tell me what you want to add and I'll look up the real winget package IDs and save them right into your builder."),
+              React.createElement("div", { className: "scr-ai-prompts" },
+                [
+                  "Add MSI Afterburner & OCCT",
+                  "Add WinSCP and WizTree",
+                  "Add Tailscale and queue it"
+                ].map(p => React.createElement("button", { key: p, type: "button", className: "scr-chip", onClick: () => sendAiPrompt(p) }, p))
+              )
+            ) : aiMsgs.map(m => {
+              const unsavedApps = (m.apps || []).filter(a => !tools.some(x =>
+                (a.winget && x.winget && x.winget.toLowerCase() === String(a.winget).toLowerCase()) ||
+                x.title.toLowerCase() === String(a.title || "").toLowerCase()
+              ));
+              return React.createElement("div", { key: m.id, className: `scr-msg ${m.role}${m.err ? " err" : ""}` },
+                React.createElement("div", { className: "scr-bubble" },
+                  m.role === "model" && !m.err
+                    ? React.createElement("div", { className: "ai-md", dangerouslySetInnerHTML: { __html: formatAiText(m.text) } })
+                    : m.text
+                ),
+                m.nonAddActions?.length > 0 && React.createElement("div", { className: "scr-ai-cards" },
+                  React.createElement("div", { className: "scr-ai-card" },
+                    React.createElement("span", { style: { fontSize: 16 } }, m.autoApplied ? "✅" : "⚡"),
+                    React.createElement("div", { className: "scr-ai-card-info" },
+                      React.createElement("b", null, m.autoApplied ? "Scripts tab updated" : "Proposed Scripts changes"),
+                      React.createElement("small", null, (m.appliedLogs?.length ? m.appliedLogs : m.nonAddActions.map(a => a.summary || a.type)).join(" · "))
+                    ),
+                    !m.autoApplied && React.createElement("div", { className: "scr-ai-card-acts" },
+                      React.createElement("button", {
+                        type: "button",
+                        className: "b pri",
+                        onClick: () => {
+                          const logs = applyScriptsActions(m.actions || m.nonAddActions);
+                          setAiMsgs(prev => prev.map(x => x.id === m.id ? { ...x, autoApplied: true, appliedLogs: logs } : x));
+                        }
+                      }, React.createElement(Icon, { name: "check", size: 12 }), " Apply")
+                    )
+                  )
+                ),
+                m.apps?.length > 0 && React.createElement("div", { className: "scr-ai-cards" },
+                  unsavedApps.length > 1 && React.createElement("div", { className: "scr-ai-cards-head" },
+                    React.createElement("span", null, m.mode === "suggest" ? "Suggested apps — review before adding" : "Ready to save"),
+                    React.createElement("button", { type: "button", className: "b pri", style: { padding: "4px 10px", fontSize: 11.5 }, onClick: () => commitAiApps(unsavedApps) }, React.createElement(Icon, { name: "plus", size: 12 }), ` Add all (${unsavedApps.length})`)
+                  ),
+                  m.apps.map((a, idx) => {
+                    const savedTool = tools.find(x =>
+                      (a.winget && x.winget && x.winget.toLowerCase() === String(a.winget).toLowerCase()) ||
+                      x.title.toLowerCase() === String(a.title || "").toLowerCase()
+                    );
+                    const savedKey = savedTool ? (savedTool.winget || ("manual:" + savedTool.id)) : "";
+                    const queued = !!(savedKey && selectedSet.has(savedKey));
+                    return React.createElement("div", { key: (a.title || "") + idx, className: "scr-ai-card" },
+                      React.createElement("span", { style: { fontSize: 18 } }, a.icon || "📦"),
+                      React.createElement("div", { className: "scr-ai-card-info" },
+                        React.createElement("b", null, a.title, " ", savedTool && React.createElement("small", { style: { display: "inline", color: "var(--good)", fontWeight: 700, marginLeft: 5 } }, "Saved")),
+                        React.createElement("small", null, a.winget ? `${a.winget}` : (scrSafeUrl(a.url) ? `Manual download · ${scrSafeUrl(a.url).replace(/^https?:\/\//, "").replace(/\/$/, "")}` : "Missing download link (cannot add)"))
+                      ),
+                      React.createElement("div", { className: "scr-ai-card-acts" },
+                        !a.winget && scrSafeUrl(a.url) && React.createElement("a", { href: scrSafeUrl(a.url), target: "_blank", rel: "noopener noreferrer", className: "b", title: "Open download page" }, React.createElement(Icon, { name: "link", size: 12 })),
+                        !savedTool && (a.winget || scrSafeUrl(a.url)) && React.createElement("button", { type: "button", className: "b pri", onClick: () => commitAiApps([a]) }, React.createElement(Icon, { name: "plus", size: 12 }), " Add"),
+                        savedTool && React.createElement("button", { type: "button", className: `b${queued ? " pri" : ""}`, onClick: () => togglePkg(savedKey) }, React.createElement(Icon, { name: queued ? "check" : "plus", size: 12 }), queued ? " Queued" : " Queue")
+                      )
+                    );
+                  })
+                )
+              );
+            }),
+            aiBusy && React.createElement("div", { className: "scr-msg model" },
+              React.createElement("div", { className: "ai-thinking" },
+                React.createElement("span", { className: "ai-dots" }, React.createElement("i", null), React.createElement("i", null), React.createElement("i", null)),
+                " Searching winget & web…"
+              )
+            )
+          ),
+
+          React.createElement("form", { className: "scr-ai-foot", onSubmit: e => { e.preventDefault(); sendAiPrompt(); } },
+            React.createElement("input", {
+              type: "text",
+              placeholder: apiKey ? "e.g. Add MSI Afterburner and Revo Uninstaller…" : "Add Gemini API key in Settings…",
+              value: aiInput,
+              disabled: aiBusy,
+              onChange: e => setAiInput(e.target.value)
+            }),
+            React.createElement("button", { type: "submit", className: "b pri", style: { padding: "7px 13px", fontSize: 12.5 }, disabled: aiBusy || !aiInput.trim() },
+              React.createElement(Icon, { name: "send", size: 14 }), aiBusy ? " …" : " Send"
+            )
+          )
+        )
+      )
+    ),
+
+    // ADD / EDIT TOOL MODAL
+    toolModal && React.createElement("div", { className: "scr-modal-backdrop", onClick: () => setToolModal(null) },
+      React.createElement("form", { className: "scr-modal", onClick: e => e.stopPropagation(), onSubmit: saveToolModal },
+        React.createElement("div", { className: "scr-phead" },
+          React.createElement("h3", null, toolModal.id ? "Edit Tool" : "Add Tool"),
+          React.createElement("button", { type: "button", className: "scr-ib", onClick: () => setToolModal(null) }, React.createElement(Icon, { name: "x", size: 16 }))
+        ),
+        React.createElement("div", { style: { display: "grid", gridTemplateColumns: "92px 1fr", gap: 10 } },
+          React.createElement("label", { className: "scr-field" }, "Icon",
+            React.createElement("button", { type: "button", className: "b", style: { height: 39, fontSize: 18, justifyContent: "center" }, onClick: () => setEmojiOpen(v => !v) }, toolModal.icon || "🔗")
+          ),
+          React.createElement("label", { className: "scr-field" }, "Tool Name *",
+            React.createElement("input", { type: "text", required: true, placeholder: "e.g. CrystalDiskInfo", value: toolModal.title, onChange: e => setToolModal({ ...toolModal, title: e.target.value }) })
+          )
+        ),
+        emojiOpen && React.createElement("div", { className: "scr-emoji-grid" },
+          Object.values(SCR_EMOJI_PRESETS).flat().map(em => React.createElement("button", { key: em, type: "button", className: "scr-emoji-btn", onClick: () => { setToolModal({ ...toolModal, icon: em }); setEmojiOpen(false); } }, em))
+        ),
+        React.createElement("label", { className: "scr-field" }, "Website / Download URL *",
+          React.createElement("input", { type: "url", required: true, placeholder: "https://…", value: toolModal.url, onChange: e => setToolModal({ ...toolModal, url: e.target.value }) })
+        ),
+        React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 } },
+          React.createElement("label", { className: "scr-field" }, "Category",
+            React.createElement("select", { value: toolModal.category, onChange: e => setToolModal({ ...toolModal, category: e.target.value }) },
+              allCategories.map(c => React.createElement("option", { key: c, value: c }, c))
+            )
+          ),
+          React.createElement("label", { className: "scr-field" }, "Winget Package ID (optional)",
+            React.createElement("input", { type: "text", placeholder: "e.g. 7zip.7zip", value: toolModal.winget, onChange: e => setToolModal({ ...toolModal, winget: e.target.value }) })
+          )
+        ),
+        React.createElement("label", { className: "scr-field" }, "Description",
+          React.createElement("textarea", { rows: 2, placeholder: "Short description…", value: toolModal.desc, onChange: e => setToolModal({ ...toolModal, desc: e.target.value }) })
+        ),
+        React.createElement("label", { className: "scr-field" }, "Tags (comma-separated)",
+          React.createElement("input", { type: "text", placeholder: "Must Have, Repair, Benchmarking", value: toolModal.tags, onChange: e => setToolModal({ ...toolModal, tags: e.target.value }) })
+        ),
+        React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginTop: 4 } },
+          toolModal.id ? React.createElement("button", {
+            type: "button",
+            className: "b",
+            style: { color: "var(--bad)", borderColor: "color-mix(in srgb, var(--bad) 40%, var(--line))" },
+            onClick: () => {
+              const found = tools.find(x => x.id === toolModal.id);
+              setToolModal(null);
+              if (found) deleteTool(found);
+            }
+          }, React.createElement(Icon, { name: "trash", size: 14 }), " Delete app") : React.createElement("span", null),
+          React.createElement("div", { style: { display: "flex", gap: 8 } },
+            React.createElement("button", { type: "button", className: "b", onClick: () => setToolModal(null) }, "Cancel"),
+            React.createElement("button", { type: "submit", className: "b pri" }, toolModal.id ? "Save changes" : "Add tool")
+          )
+        )
+      )
+    ),
+
+    // CATEGORY MANAGER MODAL
+    catModalOpen && React.createElement("div", { className: "scr-modal-backdrop", onClick: () => { setCatModalOpen(false); setEditingCat(null); } },
+      React.createElement("div", { className: "scr-modal", onClick: e => e.stopPropagation() },
+        React.createElement("div", { className: "scr-phead" },
+          React.createElement("h3", null, "Manage Categories"),
+          React.createElement("button", { type: "button", className: "scr-ib", onClick: () => { setCatModalOpen(false); setEditingCat(null); } }, React.createElement(Icon, { name: "x", size: 16 }))
+        ),
+        React.createElement("form", { className: "scr-inline-form", onSubmit: addCategory },
+          React.createElement("input", { type: "text", placeholder: "New category name…", value: newCatName, onChange: e => setNewCatName(e.target.value) }),
+          React.createElement("button", { type: "submit", className: "b pri" }, "Add")
+        ),
+        React.createElement("div", { style: { display: "grid", gap: 8 } },
+          categories.map((cat, i) => {
+            const cnt = tools.filter(t => t.category === cat).length;
+            const isEd = editingCat && editingCat.idx === i;
+            return React.createElement("div", { key: cat + i, className: "scr-cat-row" },
+              isEd ? React.createElement("input", {
+                type: "text",
+                value: editingCat.val,
+                autoFocus: true,
+                style: { flex: 1, padding: "5px 8px", borderRadius: 8, border: "1px solid var(--ac)", background: "transparent", color: "var(--tx)" },
+                onChange: e => setEditingCat({ idx: i, val: e.target.value }),
+                onKeyDown: e => { if (e.key === "Enter") saveRenameCat(i); if (e.key === "Escape") setEditingCat(null); }
+              }) : React.createElement("span", { style: { fontWeight: 700, fontSize: 13.5 } }, `${i + 1}. ${cat} `, React.createElement("small", { style: { color: "var(--mu)", fontWeight: 500 } }, `(${cnt})`)),
+              React.createElement("div", { style: { display: "flex", gap: 4 } },
+                isEd ? React.createElement(Fragment, null,
+                  React.createElement("button", { type: "button", className: "b pri", style: { padding: "4px 10px", fontSize: 12 }, onClick: () => saveRenameCat(i) }, "Save"),
+                  React.createElement("button", { type: "button", className: "scr-ib", onClick: () => setEditingCat(null) }, React.createElement(Icon, { name: "x", size: 14 }))
+                ) : React.createElement(Fragment, null,
+                  React.createElement("button", { type: "button", className: "scr-ib", disabled: i === 0, onClick: () => moveCategory(i, i - 1), title: "Move up" }, "↑"),
+                  React.createElement("button", { type: "button", className: "scr-ib", disabled: i === categories.length - 1, onClick: () => moveCategory(i, i + 1), title: "Move down" }, "↓"),
+                  React.createElement("button", { type: "button", className: "scr-ib", onClick: () => setEditingCat({ idx: i, val: cat }), title: "Rename" }, React.createElement(Icon, { name: "pencil", size: 13 })),
+                  React.createElement("button", { type: "button", className: "scr-ib del", onClick: () => deleteCategory(i), title: "Delete" }, React.createElement(Icon, { name: "trash", size: 13 }))
+                )
+              )
+            );
+          })
+        ),
+        React.createElement("div", { style: { display: "flex", justifyContent: "space-between", marginTop: 4 } },
+          React.createElement("button", { type: "button", className: "b", onClick: () => { setCategories([...SCR_DEFAULT_CATEGORIES]); notify("Category order reset"); } }, "Reset order"),
+          React.createElement("button", { type: "button", className: "b pri", onClick: () => { setCatModalOpen(false); setEditingCat(null); } }, "Done")
+        )
+      )
+    )
+  );
+};
+
 function App() {
   const [state, setState] = useState(loadInitialState);
   const [tab, setTab] = useState("jobs");
+  const [scriptsAddTick, setScriptsAddTick] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [unlocked, setUnlocked] = useState(() => {
     try {
@@ -18682,7 +20979,7 @@ function App() {
     if (tab === "ai") createFreshAiChat();else if (tab === "stock") setStockPickerOpen(true);else if (tab === "jobs" || tab === "dash") setEditJobModal({
       open: true,
       index: null
-    });else if (tab === "tax") exportHmrcCsv(taxYear);else if (tab === "diag") switchTab("tests");else if (tab === "exp" || tab === "diary" || tab === "tests") setEntityModal({
+    });else if (tab === "tax") exportHmrcCsv(taxYear);else if (tab === "diag") switchTab("tests");else if (tab === "scripts") setScriptsAddTick(t => t + 1);else if (tab === "exp" || tab === "diary" || tab === "tests") setEntityModal({
       kind: tab,
       index: null,
       presetCat: null
@@ -19611,6 +21908,14 @@ function App() {
         tests: [...prev.tests, formattedTest]
       }), true);
     }
+  }), tab === "scripts" && /*#__PURE__*/React.createElement(ScriptsView, {
+    searchQuery: searchQuery,
+    notify: notify,
+    addToolTick: scriptsAddTick,
+    apiKey: (state.settings?.aiApiKey || "").trim(),
+    onOpenSettings: () => setSettingsOpen(true),
+    cloudHub: state.scriptsHub || null,
+    onSaveCloudHub: hub => updateState(prev => ({ ...prev, scriptsHub: hub }))
   }), tab === "ai" && /*#__PURE__*/React.createElement(AIView, {
     state: state,
     streamingChatId: streamingChatId,
@@ -20190,7 +22495,8 @@ ReactDOM.createRoot(document.getElementById("root")).render(/*#__PURE__*/React.c
     const i = [...button.parentElement.querySelectorAll(":scope > button")].indexOf(button), was = tabAt;
     tabAt = i;
     if (was < 0 || was === i || still()) return;
-    document.getElementById("v")?.animate([{ opacity: 0, transform: `translateX(${i > was ? 56 : -56}px)` }, { opacity: 1, transform: "none" }], { duration: 480, easing: "cubic-bezier(.16, 1, .3, 1)" });
+    const v = document.getElementById("v");
+    if (v) v.style.setProperty("--tab-dx", `${i > was ? 22 : -22}px`);
   };
   const drawn = new IntersectionObserver(list => list.forEach(e => {
     if (!e.isIntersecting) return;
@@ -20234,7 +22540,14 @@ ReactDOM.createRoot(document.getElementById("root")).render(/*#__PURE__*/React.c
     list.forEach(el => {
       if (seen.has(el) || el.matches("button") && el.parentElement?.matches(RAILS)) return;
       seen.add(el);
-      near.observe(el);
+      if (el.matches(RAILS)) {
+        dress(el);
+        sizes.observe(el);
+        el.querySelectorAll(":scope > button").forEach(b => sizes.observe(b));
+      } else {
+        const kind = kindOf(el);
+        if (el.dataset.lg !== kind) el.dataset.lg = kind;
+      }
     });
   };
   const ours = n => n.nodeType === 1 && n.matches(".lg-lens, .fx-ripple, .sn-cap, .sn-pal, .bar-line");
