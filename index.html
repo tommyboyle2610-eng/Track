@@ -21069,6 +21069,10 @@ function App() {
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch {}
+      // Automatic saves (parcel tracking, arrivals, AI overviews) go to GitHub too
+      try {
+        githubSync.schedule(next);
+      } catch {}
       return next;
     });
   }, []);
