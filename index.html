@@ -4849,6 +4849,14 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       .lk-go { width: 100%; height: 50px; border: 0; border-radius: 99px; background: linear-gradient(#ffffff59, transparent 55%), var(--grad); color: #04120b; font: 700 15px/1 var(--font-main); cursor: pointer; box-shadow: inset 0 1px 0 #ffffffa6, 0 0 24px -5px color-mix(in srgb, var(--ac) 75%, transparent); transition: scale .25s var(--ease-out), box-shadow .25s; }
       .lk-go:hover { box-shadow: inset 0 1px 0 #ffffffa6, 0 0 34px -3px var(--ac); }
       .lk-go:active { scale: .975; }
+      .lk-dl { display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; margin-top: 10px; border: 1px solid color-mix(in srgb, var(--tx) 16%, transparent); border-radius: 99px; background: color-mix(in srgb, var(--tx) 5%, transparent); color: var(--tx); font: 600 14px/1 var(--font-main); text-decoration: none; transition: background-color .2s, border-color .2s, scale .25s var(--ease-out); }
+      .lk-dl:hover { border-color: color-mix(in srgb, var(--ac) 55%, transparent); background: color-mix(in srgb, var(--ac) 10%, transparent); }
+      .lk-dl:active { scale: .975; }
+      .lk-dl svg, .st-winapp .b svg { width: 15px; height: 15px; flex: none; fill: currentColor; }
+      .st-winapp .b { display: inline-flex; align-items: center; gap: 7px; width: fit-content; text-decoration: none; }
+      .st-winapp-note { margin: 0 0 10px; color: var(--mu); font-size: 13px; line-height: 1.5; }
+      /* Inside the Windows app itself there is nothing to download */
+      .sl-app :is(.lk-dl, .st-winapp) { display: none !important; }
       #lock-screen :is(button):focus-visible { outline: 2px solid var(--on); outline-offset: 3px; }
       :is(body, body.light) #lock-screen.wrong { --on: var(--lk-bad); }
       #lock-screen.opening { pointer-events: none; }
@@ -7295,8 +7303,42 @@ const LockScreen = ({
   }, err || (caps ? "Caps Lock is on" : "")), h("button", {
     type: "submit",
     className: "lk-go"
-  }, "Unlock tracker"))));
+  }, "Unlock tracker"), h(WinAppLink, {
+    className: "lk-dl"
+  }))));
 };
+// ---------- Windows app download: always the newest installer from the public release repo ----------
+const WIN_APP_REPO = "tommyboyle2610-eng/trackerPCUpdater";
+const WIN_APP_PAGE = `https://github.com/${WIN_APP_REPO}/releases/latest`;
+async function downloadWindowsApp(e) {
+  e?.preventDefault?.();
+  let url = WIN_APP_PAGE;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${WIN_APP_REPO}/releases/latest`, {
+      headers: { Accept: "application/vnd.github+json" }
+    });
+    if (r.ok) {
+      const rel = await r.json();
+      const exe = (rel.assets || []).find(a => /\.exe$/i.test(a.name));
+      if (exe) url = exe.browser_download_url;
+    }
+  } catch (_) {}
+  // The installer downloads without leaving the tracker; if GitHub can't be asked, the releases page opens instead
+  if (url === WIN_APP_PAGE) window.open(url, "_blank", "noopener");
+  else location.href = url;
+}
+const WinAppLink = ({ className, label = "Download for Windows" }) => React.createElement("a", {
+  className,
+  href: WIN_APP_PAGE,
+  target: "_blank",
+  rel: "noopener",
+  onClick: downloadWindowsApp
+}, React.createElement("svg", {
+  viewBox: "0 0 24 24",
+  "aria-hidden": "true"
+}, React.createElement("path", {
+  d: "M3 5.1 10.4 4v7.3H3V5.1Zm8.3-1.2L21 2.5v8.8h-9.7V3.9ZM3 12.7h7.4V20L3 18.9v-6.2Zm8.3 0H21v8.8l-9.7-1.4v-7.4Z"
+})), label);
 const NAV_TABS = [{
   key: "jobs",
   label: "Jobs",
@@ -18149,10 +18191,18 @@ const SettingsModal = ({
     name: "cloud",
     size: 14
   }), " Sync now"))), /*#__PURE__*/React.createElement("div", {
+    className: "form-section st-winapp"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "form-section-title"
+  }, "Windows app"), /*#__PURE__*/React.createElement("p", {
+    className: "st-winapp-note"
+  }, "The tracker as a desktop app for Windows. It updates itself when a new version comes out."), /*#__PURE__*/React.createElement(WinAppLink, {
+    className: "b"
+  })), /*#__PURE__*/React.createElement("div", {
     className: "form-section"
   }, /*#__PURE__*/React.createElement("span", {
     className: "form-section-title"
-  }, "Backup and data"), /*#__PURE__*/React.createElement("div", {
+  }, "Backup and data"),/*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 8,
