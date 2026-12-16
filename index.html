@@ -2543,6 +2543,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       @media (width >= 2600px) { main:has(.tb) { max-width: 2360px; } }
       .tb { --good: var(--ac); --bad: #fb7185; --warn: var(--amb); --way: #a5b4fc; --info: var(--cyan); }
       body.light .tb { --good: #047857; --bad: #be123c; --warn: #b45309; --way: #4f46e5; --info: #0369a1; }
+      :root { --fix: #f472b6; }
+      body.light { --fix: #be185d; }
       .tb :is(h2, h3, h4, p, dl, dd) { margin: 0; }
       .tb :is(h3, h4) { color: var(--tx); font: 600 16px/1.35 var(--font-main); letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
       .tb small { color: var(--mu); font-size: 13px; font-weight: 500; }
@@ -2637,6 +2639,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       .tb-ic { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 10px; background: color-mix(in srgb, var(--c, var(--good)) 15%, transparent); color: color-mix(in srgb, var(--c, var(--good)) 76%, var(--tx)); font-size: 13px; font-weight: 600; }
       .tb-told { color: var(--mu); font-size: 13px; font-weight: 600; }
       .is-InStock { --c: var(--good); }
+      .is-NeedsRepair { --c: var(--fix); }
       .is-Pending { --c: var(--warn); }
       .is-AwaitingDelivery { --c: var(--way); }
       .is-Sold { --c: var(--mu); }
@@ -4607,6 +4610,39 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       :root[data-season="halloween"] body.light { --veil: #f0e4f5; }
 
       @media (width <= 720px) { #season-scene { opacity: .4; } }
+
+      /* ===== Stock status picker: a bead of the same frosted glass as the rest of the app, lit by the status colour ===== */
+      .tb2 .sv-status {
+        --dot: radial-gradient(circle at 15px 50%, var(--c) 0 3.5px, color-mix(in srgb, var(--c) 40%, transparent) 4.5px, transparent 9px);
+        width: 140px; min-height: 34px; padding: 4px 12px 4px 27px;
+        border: 1px solid color-mix(in srgb, var(--c) 38%, var(--edge));
+        background: var(--dot), linear-gradient(168deg, #ffffff24, #ffffff08 45%, #ffffff12), color-mix(in srgb, var(--c) 10%, #0c1216a6);
+        box-shadow: inset 0 1px 0 color-mix(in srgb, var(--c) 40%, var(--rim)), inset 0 -1px 0 #ffffff0d, 0 8px 18px -12px color-mix(in srgb, var(--c) 70%, #000);
+        -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
+        color: color-mix(in srgb, var(--c) 80%, var(--tx)); font-weight: 600;
+        transition: border-color .25s, box-shadow .3s, color .25s, scale .5s var(--spring);
+      }
+      body.light .tb2 .sv-status {
+        background: var(--dot), linear-gradient(168deg, #fffffff2, #ffffffa6 50%, #ffffffcc), color-mix(in srgb, var(--c) 8%, #ffffff80);
+        box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 color-mix(in srgb, var(--c) 14%, transparent), 0 8px 18px -12px color-mix(in srgb, var(--c) 55%, #26282d80);
+      }
+      :root[data-season] .tb2 .sv-status { background: var(--dot), linear-gradient(168deg, #ffffff2e, #ffffff0a 40%, #ffffff17), var(--grain), color-mix(in srgb, var(--c) 10%, var(--tint)); }
+      :root[data-season] body.light .tb2 .sv-status { background: var(--dot), linear-gradient(168deg, #fffffff2 0%, #ffffff99 45%, #ffffffc7), color-mix(in srgb, var(--c) 7%, var(--tint)); }
+      .tb2 .sv-status:hover { border-color: color-mix(in srgb, var(--c) 62%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--c) 60%, var(--rim)), inset 0 -1px 0 #ffffff12, 0 10px 24px -10px color-mix(in srgb, var(--c) 80%, transparent); }
+      .tb2 .sv-status:focus-visible { outline: 2px solid color-mix(in srgb, var(--c) 70%, transparent); outline-offset: 2px; }
+      body.fx .tb2 .sv-status:active { scale: .95; transition-duration: .09s; }
+      @supports (appearance: base-select) {
+        @media (hover: hover) and (pointer: fine) {
+          .tb2 .sv-status:open { border-color: color-mix(in srgb, var(--c) 70%, transparent); }
+          /* The list opens as a glass pane; each option carries its own colour */
+          .sv-status::picker(select) { min-width: 190px; padding: 6px; border-radius: 16px; box-shadow: var(--shine), 0 24px 48px -16px #000b; }
+          .sv-status option { gap: 10px; min-height: 38px; padding: 8px 12px; border-radius: 10px; background: none; color: var(--tx); font-weight: 500; transition: background-color .15s, translate .3s var(--spring); }
+          .sv-status option::before { content: ""; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent), 0 0 10px -1px var(--c); }
+          .sv-status option:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--c) 14%, transparent); }
+          body.fx .sv-status option:is(:hover, :focus-visible) { translate: 3px 0; }
+          .sv-status option:checked { background: color-mix(in srgb, var(--c) 20%, transparent); color: color-mix(in srgb, var(--c) 70%, var(--tx)); font-weight: 600; }
+        }
+      }
       /* An icon to the left of each tab name */
       nav .b > svg { display: block; flex: none; width: 15px; height: 15px; }
       nav .b.on > svg { color: var(--ac); }
@@ -9511,6 +9547,13 @@ const STOCK_STATUSES = [{
   note: "Here and ready to sell",
   col: "Held for"
 }, {
+  k: "Needs Repair",
+  label: "Needs repair",
+  icon: "gear",
+  c: "var(--fix)",
+  note: "Here, needs fixing before it sells",
+  col: "Waiting for"
+}, {
   k: "Pending",
   label: "Pending",
   icon: "clock",
@@ -10249,7 +10292,8 @@ const StockView = ({
       onChange: e => onSetDeviceStatus(d._i, e.target.value)
     }, STOCK_STATUSES.map(s => /*#__PURE__*/React.createElement("option", {
       key: s.k,
-      value: s.k
+      value: s.k,
+      className: `is-${s.k.replace(/\s/g, "")}`
     }, s.label))), st === "Awaiting Delivery" ? /*#__PURE__*/React.createElement("button", {
       type: "button",
       className: `b${trackOf(d)?.status === "Delivered" ? " pri" : ""}`,
@@ -10257,7 +10301,15 @@ const StockView = ({
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "box",
       size: 13
-    }), " It's arrived") : st !== "Sold" && /*#__PURE__*/React.createElement("button", {
+    }), " It's arrived") : st === "Needs Repair" ? /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "b",
+      title: "Fixed: move it to In stock",
+      onClick: () => onSetDeviceStatus(d._i, "In Stock")
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "check",
+      size: 13
+    }), " Repaired") : st !== "Sold" && /*#__PURE__*/React.createElement("button", {
       type: "button",
       className: "b",
       onClick: () => onSetDeviceStatus(d._i, "Sold")
@@ -16063,7 +16115,14 @@ const StockDetailModal = ({
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "box",
       size: 14
-    }), " It's arrived") : !sold && /*#__PURE__*/React.createElement("button", {
+    }), " It's arrived") : st.k === "Needs Repair" ? /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "b pri",
+      onClick: leave(() => onSetStatus(stockIndex, "In Stock"))
+    }, /*#__PURE__*/React.createElement(Icon, {
+      name: "check",
+      size: 14
+    }), " Repaired") : !sold && /*#__PURE__*/React.createElement("button", {
       type: "button",
       className: "b pri",
       onClick: leave(() => onSetStatus(stockIndex, "Sold"))
@@ -16186,7 +16245,7 @@ const JobEditModal = ({
     })).filter(item => {
       if (item.cat === "Parts") return false;
       const isCurrentlyLinked = jobHasStock(existingJob, item.id) || sale && item.id === sale.stockId;
-      return item.status === "In Stock" || item.status === "Pending" || isCurrentlyLinked;
+      return item.status === "In Stock" || item.status === "Needs Repair" || item.status === "Pending" || isCurrentlyLinked;
     });
   }, [state.stock, existingJob, sale]);
   useEffect(() => {
@@ -17295,6 +17354,8 @@ const EntityEditModal = ({
   }, /*#__PURE__*/React.createElement("option", {
     value: "In Stock"
   }, "In Stock"), /*#__PURE__*/React.createElement("option", {
+    value: "Needs Repair"
+  }, "Needs Repair"), /*#__PURE__*/React.createElement("option", {
     value: "Awaiting Delivery"
   }, "Awaiting Delivery"), /*#__PURE__*/React.createElement("option", {
     value: "Pending"
@@ -17593,7 +17654,7 @@ const EntityEditModal = ({
       marginTop: 6,
       flexWrap: "wrap"
     }
-  }, ["Awaiting Delivery", "In Stock", "Pending", "Sold"].map(st => /*#__PURE__*/React.createElement("button", {
+  }, ["Awaiting Delivery", "In Stock", "Needs Repair", "Pending", "Sold"].map(st => /*#__PURE__*/React.createElement("button", {
     key: st,
     type: "button",
     className: (form.status || "In Stock") === st ? "on" : "",
@@ -21762,7 +21823,7 @@ function App() {
       const netJobPrf = doneJobs.reduce((s, j) => s + calcNet(j), 0);
       const totalExp = curState.expenses.reduce((s, e) => s + (+e.amount || 0), 0);
       const modelChain = ["gemini-4-hydrogen", "gemini-3-flash-preview", "gemini-2.5-flash"];
-      const sysPrompt = [`You are the Second Life UK Repair Business Analyst AI embedded in Tommy Boyle's Doncaster electronics repair & controller refurbishment workshop tracker. You have FULL permission to create, edit, update, and clean up tracker records when requested.`, `Currency: ${cur}. Today's Date: ${todayIso()}.`, `KPI Snapshot: Completed Jobs=${doneJobs.length}, Gross Revenue=${fmtMoney(grossRev, cur)}, Net Job Profit=${fmtMoney(netJobPrf, cur)}, Total Logged Expenses=${fmtMoney(totalExp, cur)}, Cash Position=${fmtMoney(grossRev - totalExp, cur)}.`, curState.settings?.aiCustomInstructions ? `Custom Workshop Rules: ${curState.settings.aiCustomInstructions}` : "", `Whenever the user asks to log, edit, update, restock, complete, cancel, or delete any Job, Stock item, Expense, Diary entry, or QA Test, you MUST include a JSON block at the very end of your reply wrapped in <ACTION_JSON>...</ACTION_JSON>.`, `The JSON can be a single action object OR an array of action objects (if multiple changes are requested at once). Supported schemas:`, `1) {"type":"ADD_JOB","summary":"1-line summary","data":{"date":"YYYY-MM-DD","customer":"Name","device":"Device/Service","type":"Service|Device|Exchange|Other","status":"Pending|In Progress|Completed","deviceCost":0,"partsCost":0,"price":25,"notes":"","partName":"Optional exact stock part name","partQty":2,"hasWarranty":true,"warrantyDuration":3,"warrantyUnit":"Months"}}`, `2) {"type":"UPDATE_JOB","summary":"1-line summary","data":{"id":47,"status":"Completed","price":30,"notes":"Updated note","hasWarranty":true,"warrantyDuration":3,"warrantyUnit":"Months"}}`, `3) {"type":"DELETE_JOB","summary":"1-line summary","data":{"id":12}}`, `4) {"type":"ADD_STOCK","summary":"1-line summary","data":{"cat":"Parts|Device","date":"YYYY-MM-DD","name":"Item Name","unitCost":0.71,"qty":20,"low":4,"deviceCost":15,"partsCost":1.42,"price":40,"status":"Awaiting Delivery|In Stock|Pending|Sold","eta":"","seller":"","platform":"","extOrderId":""}}`, `5) {"type":"UPDATE_STOCK","summary":"1-line summary","data":{"name":"PS5 TMR Sticks","qtyDelta":20,"status":"In Stock","sold":35}}`, `6) {"type":"ADD_EXPENSE","summary":"1-line summary","data":{"date":"YYYY-MM-DD","name":"Item","cat":"Parts|Equipment|Device|General","amount":0,"link":"","seller":"","platform":"","extOrderId":"","unitQty":1}}`, `7) {"type":"ADD_DIARY","summary":"1-line summary","data":{"job":0,"title":"Title","date":"YYYY-MM-DD","text":"Note body","scheduled":""}}`, `8) {"type":"ADD_TEST","summary":"1-line summary","data":{"job":47,"date":"YYYY-MM-DD","name":"Sticks, Buttons, Triggers","result":"Passed|Failed|Partial","notes":""}}`, `For analytical questions, respond with sharp, practical, data-backed insights using **bold** highlights and exact numbers from the live database below.`, `Live Database: ${JSON.stringify({
+      const sysPrompt = [`You are the Second Life UK Repair Business Analyst AI embedded in Tommy Boyle's Doncaster electronics repair & controller refurbishment workshop tracker. You have FULL permission to create, edit, update, and clean up tracker records when requested.`, `Currency: ${cur}. Today's Date: ${todayIso()}.`, `KPI Snapshot: Completed Jobs=${doneJobs.length}, Gross Revenue=${fmtMoney(grossRev, cur)}, Net Job Profit=${fmtMoney(netJobPrf, cur)}, Total Logged Expenses=${fmtMoney(totalExp, cur)}, Cash Position=${fmtMoney(grossRev - totalExp, cur)}.`, curState.settings?.aiCustomInstructions ? `Custom Workshop Rules: ${curState.settings.aiCustomInstructions}` : "", `Whenever the user asks to log, edit, update, restock, complete, cancel, or delete any Job, Stock item, Expense, Diary entry, or QA Test, you MUST include a JSON block at the very end of your reply wrapped in <ACTION_JSON>...</ACTION_JSON>.`, `The JSON can be a single action object OR an array of action objects (if multiple changes are requested at once). Supported schemas:`, `1) {"type":"ADD_JOB","summary":"1-line summary","data":{"date":"YYYY-MM-DD","customer":"Name","device":"Device/Service","type":"Service|Device|Exchange|Other","status":"Pending|In Progress|Completed","deviceCost":0,"partsCost":0,"price":25,"notes":"","partName":"Optional exact stock part name","partQty":2,"hasWarranty":true,"warrantyDuration":3,"warrantyUnit":"Months"}}`, `2) {"type":"UPDATE_JOB","summary":"1-line summary","data":{"id":47,"status":"Completed","price":30,"notes":"Updated note","hasWarranty":true,"warrantyDuration":3,"warrantyUnit":"Months"}}`, `3) {"type":"DELETE_JOB","summary":"1-line summary","data":{"id":12}}`, `4) {"type":"ADD_STOCK","summary":"1-line summary","data":{"cat":"Parts|Device","date":"YYYY-MM-DD","name":"Item Name","unitCost":0.71,"qty":20,"low":4,"deviceCost":15,"partsCost":1.42,"price":40,"status":"Awaiting Delivery|In Stock|Needs Repair|Pending|Sold","eta":"","seller":"","platform":"","extOrderId":""}}`, `5) {"type":"UPDATE_STOCK","summary":"1-line summary","data":{"name":"PS5 TMR Sticks","qtyDelta":20,"status":"In Stock","sold":35}}`, `6) {"type":"ADD_EXPENSE","summary":"1-line summary","data":{"date":"YYYY-MM-DD","name":"Item","cat":"Parts|Equipment|Device|General","amount":0,"link":"","seller":"","platform":"","extOrderId":"","unitQty":1}}`, `7) {"type":"ADD_DIARY","summary":"1-line summary","data":{"job":0,"title":"Title","date":"YYYY-MM-DD","text":"Note body","scheduled":""}}`, `8) {"type":"ADD_TEST","summary":"1-line summary","data":{"job":47,"date":"YYYY-MM-DD","name":"Sticks, Buttons, Triggers","result":"Passed|Failed|Partial","notes":""}}`, `For analytical questions, respond with sharp, practical, data-backed insights using **bold** highlights and exact numbers from the live database below.`, `Live Database: ${JSON.stringify({
         jobs: curState.jobs,
         expenses: curState.expenses,
         stock: curState.stock,
